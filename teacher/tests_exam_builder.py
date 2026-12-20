@@ -215,3 +215,18 @@ class BuilderPublishTests(BuilderBase):
         a = self.make_assessment(status=AssessmentStatus.PUBLISHED)
         self.client.force_login(self.teacher)
         self.assertEqual(self.client.get(reverse('teacher:assessment_builder', args=[a.id])).status_code, 302)
+
+
+class BuilderPageTests(BuilderBase):
+    def test_builder_page_loads(self):
+        a = self.make_assessment()
+        self.client.force_login(self.teacher)
+        resp = self.client.get(reverse('teacher:assessment_builder', args=[a.id]))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'سؤال بانک')
+
+    def test_builder_with_filter_does_not_crash(self):
+        a = self.make_assessment()
+        self.client.force_login(self.teacher)
+        resp = self.client.get(reverse('teacher:assessment_builder', args=[a.id]), {'q': 'بانک'})
+        self.assertEqual(resp.status_code, 200)

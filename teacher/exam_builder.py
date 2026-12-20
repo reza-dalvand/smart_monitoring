@@ -69,7 +69,6 @@ def builder_new(request):
                   {'form': form, 'is_new': True, 'title': 'آزمون هوشمند جدید'})
 
 
-
 @teacher_scope_required
 def builder(request, assessment_id):
     scope = request.teacher_scope
@@ -80,11 +79,20 @@ def builder(request, assessment_id):
     selected = assessment.questions.select_related(
         'bank_question__module__book__school', 'question').order_by('order')
     selected_bank_ids = [aq.bank_question_id for aq in selected if aq.bank_question_id]
-    bank_qs = bank_qs.select_related('module__book__school').prefetch_related('options').order_by('-created_at')[:100]
+
+    # ✅ خط گمشده: سؤالات قابل‌مشاهده برای این معلم، منهای مواردی که قبلاً اضافه شده‌اند
+    bank_qs = visible_questions_qs(request.user).exclude(id__in=selected_bank_ids)
+
     filter_form = BankQuestionFilterForm(request.GET or None, user=request.user)
     if filter_form.is_valid():
         bank_qs = filter_questions(bank_qs, filter_form.cleaned_data, request.user)
-    bank_qs = bank_qs.select_related('module__book').order_by('-created_at')[:100]
+
+    # ✅ اسلایس فقط در انتها (بعد از فیلتر) + prefetch گزینه‌ها برای ردیف جزئیات قالب
+    bank_qs = (bank_qs
+               .select_related('module__book__school')
+               .prefetch_related('options')
+               .order_by('-created_at')[:100])
+
     score_sum = _score_sum(assessment)
     return render(request, 'teacher/assessments/builder.html', {
         'assessment': assessment, 'selected': selected, 'bank_questions': bank_qs,
