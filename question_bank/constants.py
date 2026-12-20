@@ -29,7 +29,23 @@ class BankDifficulty:
 
 class BookField:
     NETWORK_SOFTWARE = 'network_software'
-    CHOICES = ((NETWORK_SOFTWARE, 'شبکه و نرم‌افزار'),)
+    COMPUTER = 'computer'
+    ELECTRICAL = 'electrical'
+    MECHANICAL = 'mechanical'
+    ACCOUNTING = 'accounting'
+    MATH = 'math'
+    EXPERIMENTAL = 'experimental'
+    HUMANITIES = 'humanities'
+    CHOICES = (
+        (NETWORK_SOFTWARE, 'شبکه و نرم‌افزار'),
+        (COMPUTER, 'کامپیوتر'),
+        (ELECTRICAL, 'برق'),
+        (MECHANICAL, 'مکانیک'),
+        (ACCOUNTING, 'حسابداری'),
+        (MATH, 'ریاضی'),
+        (EXPERIMENTAL, 'تجربی'),
+        (HUMANITIES, 'انسانی'),
+    )
 
 
 DESIGNER_GROUP_NAME = 'question_designers'

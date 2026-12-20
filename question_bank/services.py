@@ -23,12 +23,16 @@ def filter_questions(qs, data, user):
     q = (data.get('q') or '').strip()
     if q:
         qs = qs.filter(Q(text__icontains=q) | Q(topic__icontains=q))
+    if data.get('school'):
+        qs = qs.filter(module__book__school=data['school'])
+    if data.get('field'):
+        qs = qs.filter(module__book__field=data['field'])
     if data.get('grade'):
         qs = qs.filter(module__book__grade=data['grade'])
     if data.get('book'):
-        qs = qs.filter(module__book_id=data['book'])
+        qs = qs.filter(module__book=data['book'])
     if data.get('module'):
-        qs = qs.filter(module_id=data['module'])
+        qs = qs.filter(module=data['module'])
     if data.get('question_type'):
         qs = qs.filter(question_type=data['question_type'])
     if data.get('difficulty'):
@@ -40,7 +44,7 @@ def filter_questions(qs, data, user):
             qs = qs.filter(visibility=data['visibility'])
         if data.get('mine'):
             qs = qs.filter(creator=user)
-    return qs.select_related('module__book', 'creator')
+    return qs.select_related('module__book__school', 'creator')
 
 
 @transaction.atomic

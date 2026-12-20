@@ -17,9 +17,9 @@ class CurriculumModuleInline(admin.TabularInline):
 
 @admin.register(CurriculumBook)
 class CurriculumBookAdmin(admin.ModelAdmin):
-    list_display = ('title', 'grade', 'field', 'is_active', 'created_at')
-    list_filter = ('grade', 'field', 'is_active')
-    search_fields = ('title',)
+    list_display = ('title', 'school', 'field', 'grade', 'is_active', 'created_at')
+    list_filter = ('school', 'field', 'grade', 'is_active')
+    search_fields = ('title', 'school__name')
     inlines = [CurriculumModuleInline]
 
 
@@ -49,6 +49,7 @@ class BankQuestionAdmin(admin.ModelAdmin):
         'visibility', 'status', 'creator', 'created_at',
     )
     list_filter = ('status', 'visibility', 'question_type', 'difficulty',
+                   'module__book__school', 'module__book__field',
                    'module__book__grade', 'module__book')
     search_fields = ('text', 'topic')
     autocomplete_fields = ('module',)

@@ -37,7 +37,7 @@ def bank_list(request):
 @bank_access_required
 def question_detail(request, pk):
     question = get_object_or_404(
-        visible_questions_qs(request.user).select_related('module__book', 'creator'), pk=pk)
+        visible_questions_qs(request.user).select_related('module__book__school', 'creator'), pk=pk)
     return render(request, 'question_bank/question_detail.html', {
         'q': question,
         'can_view_answers': can_view_answers(request.user, question),

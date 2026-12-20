@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% load django_bootstrap5 %}
-{% block title %}بانک سؤالات تخصصی{% endblock %}
+{% block title %}بانک سؤالات{% endblock %}
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h4 class="mb-0"><i class="bi bi-collection-fill me-1"></i> بانک سؤالات تخصصی</h4>
+  <h4 class="mb-0"><i class="bi bi-collection-fill me-1"></i> بانک سؤالات</h4>
   {% if can_create %}
   <a href="{% url 'question_bank:create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> سؤال جدید</a>
   {% endif %}
@@ -11,7 +11,7 @@
 
 <div class="card shadow-sm mb-3">
   <div class="card-header bg-white d-flex justify-content-between align-items-center">
-    <span><i class="bi bi-funnel me-1"></i> جست‌وجو و فیلتر</span>
+    <span><i class="bi bi-funnel me-1"></i> دسته‌بندی: مدرسه ← رشته ← درس ← پودمان</span>
     <button class="btn btn-sm btn-outline-secondary d-md-none" type="button"
             data-bs-toggle="collapse" data-bs-target="#filterBox">نمایش/مخفی</button>
   </div>
@@ -20,15 +20,16 @@
       <form method="get" id="filterForm">
         <div class="row g-2">
           <div class="col-12 col-md-4">{{ form.q.label_tag }} {{ form.q }}</div>
-          <div class="col-6 col-md-2">{{ form.grade.label_tag }} {{ form.grade }}</div>
-          <div class="col-6 col-md-3">{{ form.book.label_tag }} {{ form.book }}</div>
-          <div class="col-6 col-md-3">{{ form.module.label_tag }} {{ form.module }}</div>
-          <div class="col-6 col-md-3">{{ form.question_type.label_tag }} {{ form.question_type }}</div>
-          <div class="col-6 col-md-3">{{ form.difficulty.label_tag }} {{ form.difficulty }}</div>
+          <div class="col-6 col-md-4">{{ form.school.label_tag }} {{ form.school }}</div>
+          <div class="col-6 col-md-4">{{ form.field.label_tag }} {{ form.field }}</div>
+          <div class="col-6 col-md-4">{{ form.book.label_tag }} {{ form.book }}</div>
+          <div class="col-6 col-md-4">{{ form.module.label_tag }} {{ form.module }}</div>
+          <div class="col-6 col-md-4">{{ form.question_type.label_tag }} {{ form.question_type }}</div>
+          <div class="col-6 col-md-4">{{ form.difficulty.label_tag }} {{ form.difficulty }}</div>
           {% if is_privileged %}
-          <div class="col-6 col-md-2">{{ form.status.label_tag }} {{ form.status }}</div>
-          <div class="col-6 col-md-2">{{ form.visibility.label_tag }} {{ form.visibility }}</div>
-          <div class="col-12 col-md-2 d-flex align-items-end">
+          <div class="col-6 col-md-3">{{ form.status.label_tag }} {{ form.status }}</div>
+          <div class="col-6 col-md-3">{{ form.visibility.label_tag }} {{ form.visibility }}</div>
+          <div class="col-12 col-md-3 d-flex align-items-end">
             <div class="form-check">{{ form.mine }} <label class="form-check-label" for="{{ form.mine.id_for_label }}">فقط سؤالات من</label></div>
           </div>
           {% endif %}
@@ -56,8 +57,14 @@
         </div>
         <p class="mb-2">{{ q.text|truncatechars:140 }}</p>
         <div class="small text-muted">
-          <i class="bi bi-book"></i> {{ q.module.book.title }} — {{ q.module.title }}
-          <span class="mx-1">|</span> پایه {{ q.module.book.get_grade_display }}
+          {% if q.module %}
+            <i class="bi bi-building"></i> {{ q.module.book.school.name|default:"بدون مدرسه" }}
+            <span class="mx-1">|</span> <i class="bi bi-diagram-3"></i> {{ q.module.book.get_field_display }}
+            <span class="mx-1">|</span> <i class="bi bi-book"></i> {{ q.module.book.title }}
+            <span class="mx-1">|</span> پودمان {{ q.module.number }}: {{ q.module.title }}
+          {% else %}
+            <span class="badge bg-light text-dark border">بدون دسته‌بندی</span>
+          {% endif %}
           {% if q.topic %}<span class="mx-1">|</span> {{ q.topic }}{% endif %}
         </div>
       </div>
@@ -84,26 +91,16 @@
 
 <script>
 (function(){
-  const grade=document.getElementById('id_grade');
-  const book=document.getElementById('id_book');
-  const module=document.getElementById('id_module');
-  if(!grade||!book) return;
-  function fill(sel,items,label){
-    const cur=sel.value; sel.innerHTML='';
-    const o=document.createElement('option');o.value='';o.textContent=label;sel.appendChild(o);
-    items.forEach(it=>{const op=document.createElement('option');op.value=it.id;op.textContent=it.title;sel.appendChild(op);});
-    sel.value=cur;
+  var form=document.getElementById('filterForm');
+  var school=document.getElementById('id_school'), field=document.getElementById('id_field'),
+      book=document.getElementById('id_book'), module=document.getElementById('id_module');
+  function bind(el, downs){ if(!el) return;
+    el.addEventListener('change', function(){ downs.forEach(function(d){ if(d) d.value=''; }); form.submit(); });
   }
-  grade.addEventListener('change',()=>{
-    fetch("{% url 'question_bank:api_books' %}?grade="+encodeURIComponent(grade.value))
-      .then(r=>r.json()).then(d=>{fill(book,d.books,'همه کتاب‌ها'); if(module)fill(module,[],'همه پودمان‌ها');});
-  });
-  if(book&&module){
-    book.addEventListener('change',()=>{
-      fetch("{% url 'question_bank:api_modules' %}?book="+encodeURIComponent(book.value))
-        .then(r=>r.json()).then(d=>fill(module,d.modules,'همه پودمان‌ها'));
-    });
-  }
+  bind(school,[book,module]);
+  bind(field,[book,module]);
+  bind(book,[module]);
+  bind(module,[]);
 })();
 </script>
 {% endblock %}

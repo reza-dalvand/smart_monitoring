@@ -78,9 +78,9 @@ def builder(request, assessment_id):
         messages.info(request, 'این آزمون منتشر شده است؛ جزئیات و لینک در صفحه آزمون نمایش داده می‌شود.')
         return redirect('teacher:assessment_detail', assessment_id=assessment.id)
     selected = assessment.questions.select_related(
-        'bank_question__module__book', 'question').order_by('order')
+        'bank_question__module__book__school', 'question').order_by('order')
     selected_bank_ids = [aq.bank_question_id for aq in selected if aq.bank_question_id]
-    bank_qs = visible_questions_qs(request.user).exclude(id__in=selected_bank_ids)
+    bank_qs = bank_qs.select_related('module__book__school').prefetch_related('options').order_by('-created_at')[:100]
     filter_form = BankQuestionFilterForm(request.GET or None, user=request.user)
     if filter_form.is_valid():
         bank_qs = filter_questions(bank_qs, filter_form.cleaned_data, request.user)

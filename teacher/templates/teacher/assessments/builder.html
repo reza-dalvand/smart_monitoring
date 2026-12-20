@@ -73,26 +73,54 @@
 </div>
 
 <div class="t-card">
-  <div class="t-card-header"><h6 class="t-card-title mb-0"><i class="bi bi-collection"></i> انتخاب از بانک سؤالات</h6></div>
+  <div class="t-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <h6 class="t-card-title mb-0"><i class="bi bi-collection"></i> انتخاب از بانک سؤالات</h6>
+    <span class="t-badge success">انتخاب‌شده: <span id="selCount">0</span></span>
+  </div>
   <div class="t-card-body">
-    <form method="get" class="row g-2 mb-3">
+    <form method="get" id="bankFilterForm" class="row g-2 mb-3">
       <div class="col-12 col-md-4"><input type="text" name="q" value="{{ filter_form.q.value|default:'' }}" class="form-control" placeholder="جست‌وجو…"></div>
-      <div class="col-6 col-md-2">{{ filter_form.question_type }}</div>
-      <div class="col-12 col-md-2"><button class="btn btn-outline-primary btn-sm w-100" type="submit"><i class="bi bi-search"></i> فیلتر</button></div>
+      <div class="col-6 col-md-4">{{ filter_form.school.label_tag }} {{ filter_form.school }}</div>
+      <div class="col-6 col-md-4">{{ filter_form.field.label_tag }} {{ filter_form.field }}</div>
+      <div class="col-6 col-md-4">{{ filter_form.book.label_tag }} {{ filter_form.book }}</div>
+      <div class="col-6 col-md-4">{{ filter_form.module.label_tag }} {{ filter_form.module }}</div>
+      <div class="col-6 col-md-4">{{ filter_form.question_type.label_tag }} {{ filter_form.question_type }}</div>
+      <div class="col-12 col-md-4 d-flex align-items-end"><button class="btn btn-outline-primary btn-sm w-100" type="submit"><i class="bi bi-search"></i> اعمال فیلتر</button></div>
     </form>
     {% if bank_questions %}
-    <form method="post" action="{% url 'teacher:assessment_builder_add_bank' assessment.id %}">
+    <form method="post" id="addBankForm" action="{% url 'teacher:assessment_builder_add_bank' assessment.id %}">
       {% csrf_token %}
       <div class="table-responsive">
         <table class="t-table align-middle">
-          <thead><tr><th style="width:40px"></th><th>متن سؤال</th><th>نوع</th><th>بارم</th></tr></thead>
-            <tbody>
+          <thead><tr><th style="width:40px"></th><th>متن سؤال</th><th>نوع</th><th>مدرسه / رشته / درس / پودمان</th><th>بارم</th><th style="width:90px">جزئیات</th></tr></thead>
+          <tbody>
             {% for q in bank_questions %}
             <tr>
-              <td><input type="checkbox" name="bank_questions" value="{{ q.id }}" class="form-check-input"></td>
+              <td><input type="checkbox" name="bank_questions" value="{{ q.id }}" class="form-check-input bank-cb"></td>
               <td>{{ q.text|truncatechars:90 }}</td>
               <td>{% if q.is_mcq %}<span class="t-badge info">چهارگزینه‌ای</span>{% else %}<span class="t-badge">تشریحی</span>{% endif %}</td>
+              <td class="small">
+                {% if q.module %}
+                  {{ q.module.book.school.name|default:"بدون مدرسه" }} / {{ q.module.book.get_field_display }} / {{ q.module.book.title }} / پودمان {{ q.module.number }}
+                {% else %}<span class="text-muted">بدون دسته‌بندی</span>{% endif %}
+              </td>
               <td>{{ q.suggested_score }}</td>
+              <td><button type="button" class="btn btn-outline-secondary btn-sm detail-toggle" data-target="detail_{{ q.id }}"><i class="bi bi-eye"></i></button></td>
+            </tr>
+            <tr class="detail-row d-none" id="detail_{{ q.id }}">
+              <td colspan="6" class="bg-light">
+                <div class="p-2">
+                  <p class="mb-2">{{ q.text|linebreaksbr }}</p>
+                  {% if q.image %}<img src="{{ q.image.url }}" class="img-fluid rounded mb-2" style="max-height:280px" alt="تصویر سؤال">{% endif %}
+                  {% if q.is_mcq %}
+                    <ul class="mb-2">
+                      {% for opt in q.options.all %}<li>{{ opt.order }}. {{ opt.text }}</li>{% endfor %}
+                    </ul>
+                  {% endif %}
+                  {% if q.explanation %}<div class="small text-muted mb-2">{{ q.explanation|linebreaksbr }}</div>{% endif %}
+                  <a href="{% url 'question_bank:detail' q.pk %}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary"><i class="bi bi-box-arrow-up-right"></i> مشاهده کامل در بانک</a>
+                </div>
+              </td>
             </tr>
             {% endfor %}
           </tbody>
@@ -105,4 +133,52 @@
     {% endif %}
   </div>
 </div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function(){
+  var ASSESSMENT_ID={{ assessment.id }};
+  var KEY='exam_bank_sel_'+ASSESSMENT_ID;
+  var sel=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'));
+  var countEl=document.getElementById('selCount');
+  function updateCount(){ if(countEl) countEl.textContent=sel.size; }
+  document.querySelectorAll('.bank-cb').forEach(function(cb){
+    cb.checked=sel.has(cb.value);
+    cb.addEventListener('change',function(){
+      if(cb.checked) sel.add(cb.value); else sel.delete(cb.value);
+      localStorage.setItem(KEY,JSON.stringify(Array.from(sel)));
+      updateCount();
+    });
+  });
+  updateCount();
+  document.querySelectorAll('.detail-toggle').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var row=document.getElementById(btn.dataset.target);
+      if(row) row.classList.toggle('d-none');
+    });
+  });
+  var form=document.getElementById('bankFilterForm');
+  var school=document.getElementById('id_school'), field=document.getElementById('id_field'),
+      book=document.getElementById('id_book'), module=document.getElementById('id_module');
+  function bind(el, downs){ if(!el) return;
+    el.addEventListener('change', function(){ downs.forEach(function(d){ if(d) d.value=''; }); form.submit(); });
+  }
+  bind(school,[book,module]);
+  bind(field,[book,module]);
+  bind(book,[module]);
+  bind(module,[]);
+  var addForm=document.getElementById('addBankForm');
+  if(addForm){
+    addForm.addEventListener('submit',function(){
+      sel.forEach(function(id){
+        if(!addForm.querySelector('input[name=bank_questions][value="'+id+'"]')){
+          var h=document.createElement('input'); h.type='hidden'; h.name='bank_questions'; h.value=id;
+          addForm.appendChild(h);
+        }
+      });
+      localStorage.removeItem(KEY);
+    });
+  }
+})();
+</script>
 {% endblock %}

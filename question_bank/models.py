@@ -17,8 +17,13 @@ from .constants import (
 
 
 class CurriculumBook(models.Model):
-    """کتاب تخصصی هنرستان"""
-    title = models.CharField(max_length=200, verbose_name='عنوان کتاب')
+    """درس (کتاب تخصصی) — متعلق به یک مدرسه و رشته."""
+    school = models.ForeignKey(
+        'national.School', on_delete=models.SET_NULL,
+        null=True, blank=True, related_name='curriculum_books',
+        verbose_name='مدرسه',
+    )
+    title = models.CharField(max_length=200, verbose_name='نام درس')
     grade = models.CharField(
         max_length=2, choices=Classroom.GRADE_CHOICES,
         default='10', verbose_name='پایه تحصیلی',
@@ -32,9 +37,9 @@ class CurriculumBook(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = 'کتاب تخصصی'
-        verbose_name_plural = 'کتاب‌های تخصصی'
-        ordering = ['grade', 'title']
+        verbose_name = 'درس'
+        verbose_name_plural = 'درس‌ها'
+        ordering = ['school', 'grade', 'title']
         constraints = [
             models.UniqueConstraint(
                 fields=['title', 'grade', 'field'],
