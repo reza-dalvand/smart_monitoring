@@ -47,13 +47,13 @@
                 </div>
                 {% if question.review_status == 'pending' %}
                 <div class="d-flex gap-2">
-                    <form method="post" action="{% url 'dashboard:teacher_ai_question_approve' question.id %}">
+                    <form method="post" action="{% url 'teacher:teacher_ai_question_approve' question.id %}">
                         {% csrf_token %}
                         <button type="submit" class="t-btn t-btn-success t-btn-sm">
                             <i class="bi bi-check-circle"></i> تایید
                         </button>
                     </form>
-                    <form method="post" action="{% url 'dashboard:teacher_ai_question_reject' question.id %}">
+                    <form method="post" action="{% url 'teacher:teacher_ai_question_reject' question.id %}">
                         {% csrf_token %}
                         <button type="submit" class="t-btn t-btn-danger t-btn-sm">
                             <i class="bi bi-x-circle"></i> رد

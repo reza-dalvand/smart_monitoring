@@ -4,7 +4,7 @@
 {% block content %}
 <div class="t-page-header">
     <div class="t-page-title"><i class="bi bi-robot"></i> دستیار هوشمند</div>
-    <a href="{% url 'dashboard:teacher_ai_new' %}" class="t-btn t-btn-primary t-btn-sm">
+    <a href="{% url 'teacher:teacher_ai_new' %}" class="t-btn t-btn-primary t-btn-sm">
         <i class="bi bi-stars"></i> تولید سوال جدید
     </a>
 </div>
@@ -12,7 +12,7 @@
 <!-- Quick Actions -->
 <div class="row g-3 mb-4">
     <div class="col-md-3">
-        <a href="{% url 'dashboard:teacher_ai_new' %}" class="t-quick">
+        <a href="{% url 'teacher:teacher_ai_new' %}" class="t-quick">
             <div class="t-quick-icon" style="background:rgba(124,58,237,.1);color:var(--t-purple);">
                 <i class="bi bi-stars"></i>
             </div>
@@ -20,7 +20,7 @@
         </a>
     </div>
     <div class="col-md-3">
-        <a href="{% url 'dashboard:teacher_ai_review' 0 %}" class="t-quick" style="pointer-events:none;opacity:.5;">
+        <a href="{% url 'teacher:teacher_ai_review' 0 %}" class="t-quick" style="pointer-events:none;opacity:.5;">
             <div class="t-quick-icon" style="background:rgba(217,119,6,.1);color:var(--t-warning);">
                 <i class="bi bi-clipboard-check"></i>
             </div>
@@ -86,7 +86,7 @@
                         <td><small class="text-muted">{{ job.created_at|date:"Y/m/d H:i" }}</small></td>
                         <td>
                             {% if job.status == 'completed' %}
-                            <a href="{% url 'dashboard:teacher_ai_review' job.id %}" class="t-btn t-btn-outline t-btn-sm">
+                            <a href="{% url 'teacher:teacher_ai_review' job.id %}" class="t-btn t-btn-outline t-btn-sm">
                                 <i class="bi bi-eye"></i> بررسی
                             </a>
                             {% else %}
