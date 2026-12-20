@@ -86,7 +86,7 @@ def build_question_forms(request, qtype, instance):
         fs_kwargs['instance'] = BankQuestion()
         rfs_kwargs['instance'] = BankQuestion()
     if is_post:
-        form = BankQuestionForm(request.POST, **form_kwargs)
+        form = BankQuestionForm(request.POST, request.FILES, **form_kwargs)
         fs = OptionFormSet(request.POST, **fs_kwargs) if qtype == QuestionType.MCQ else None
         rfs = RubricFormSet(request.POST, **rfs_kwargs) if qtype == QuestionType.ESSAY else None
     else:

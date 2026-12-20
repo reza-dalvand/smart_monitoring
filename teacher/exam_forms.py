@@ -33,6 +33,8 @@ class AssessmentSettingsForm(forms.ModelForm):
 
     def __init__(self, *args, scope=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields['classroom'].required = False
+        self.fields['classroom'].empty_label = '— بدون کلاس (آزمون مهمان) —'
         if scope is not None:
             self.fields['classroom'].queryset = scope.filter_classes()
         self.fields['book'].queryset = CurriculumBook.objects.filter(is_active=True)
@@ -44,9 +46,8 @@ class AssessmentSettingsForm(forms.ModelForm):
                      'guest_require_class_match', 'monitoring_enabled',
                      'show_exit_warning', 'auto_submit_on_violation']:
             self.fields[name].widget.attrs['class'] = 'form-check-input'
-        if self.instance.pk:
-            for f in ('start_time', 'end_time'):
-                self.fields[f].input_formats = ['%Y-%m-%dT%H:%M']
+        for f in ('start_time', 'end_time'):
+            self.fields[f].input_formats = ['%Y-%m-%dT%H:%M']
 
     def clean(self):
         cleaned = super().clean()

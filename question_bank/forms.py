@@ -59,10 +59,11 @@ class BankQuestionForm(forms.ModelForm):
 
     class Meta:
         model = BankQuestion
-        fields = ['question_type', 'text', 'module', 'topic', 'difficulty',
+        fields = ['question_type', 'image', 'text', 'module', 'topic', 'difficulty',
                   'suggested_score', 'explanation', 'standard_answer', 'visibility']
         widgets = {
             'question_type': forms.Select(attrs={'class': 'form-select', 'id': 'id_question_type'}),
+            'image': forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
             'text': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'module': forms.Select(attrs={'class': 'form-select', 'id': 'id_module'}),
             'topic': forms.TextInput(attrs={'class': 'form-control'}),
@@ -80,8 +81,9 @@ class BankQuestionForm(forms.ModelForm):
             CurriculumModule.objects.filter(is_active=True).select_related('book'))
         if self.instance.pk:
             self.fields['question_type'].disabled = True
-            self.fields['grade'].initial = self.instance.module.book.grade
-            self.fields['book'].initial = self.instance.module.book_id
+            if self.instance.module_id:
+                self.fields['grade'].initial = self.instance.module.book.grade
+                self.fields['book'].initial = self.instance.module.book_id
         if not (is_bank_manager(user) or is_bank_designer(user)):
             self.fields['visibility'].disabled = True
             self.fields['visibility'].initial = BankQuestionVisibility.PRIVATE

@@ -23,6 +23,7 @@
         <span class="badge bg-secondary">{% if q.type == 'mcq' %}چهارگزینه‌ای{% else %}تشریحی{% endif %}</span>
       </div>
       <p class="mt-2 q-text">{{ q.text|linebreaksbr }}</p>
+      {% if q.image %}<img src="{{ q.image }}" class="img-fluid rounded my-2" alt="تصویر سؤال" style="max-height:320px">{% endif %}
       {% if q.type == 'mcq' %}
         {% if q.source == 'bank' %}
           {% for o in q.options %}

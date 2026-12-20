@@ -1,6 +1,3 @@
-from django.shortcuts import render
-
-# Create your views here.
 """ویوهای برگزاری آزمون عمومی (لینک) و دانش‌آموز واردشده."""
 import json
 
@@ -35,18 +32,21 @@ def entry(request, token):
     if services.count_attempts(request, assessment) >= assessment.max_attempts:
         return render(request, 'exam/unavailable.html',
                       {'reason': 'تعداد دفعات مجاز شرکت در این آزمون به پایان رسیده است.'}, status=403)
+    # آزمون بدون کلاس: فیلد class_name را اختیاری در نظر می‌گیریم.
+    class_name_initial = assessment.classroom.name if assessment.classroom else ''
     initial = {}
     if services._is_student(request.user):
         initial = {'first_name': request.user.first_name or request.user.username,
                    'last_name': request.user.last_name,
-                   'class_name': assessment.classroom.name}
+                   'class_name': class_name_initial}
     if request.method == 'POST':
         form = GuestIdentityForm(request.POST, initial=initial)
         if form.is_valid():
             fn = form.cleaned_data['first_name']
             ln = form.cleaned_data['last_name']
-            cn = form.cleaned_data['class_name']
-            if assessment.guest_require_class_match and cn.strip() != assessment.classroom.name.strip():
+            cn = form.cleaned_data.get('class_name') or ''
+            if (assessment.guest_require_class_match and assessment.classroom
+                    and cn.strip() != assessment.classroom.name.strip()):
                 form.add_error('class_name', 'نام کلاس با کلاس هدف آزمون مطابقت ندارد.')
             else:
                 try:
@@ -121,16 +121,21 @@ def submit(request, token):
     attempt = services.get_active_attempt(request, assessment) if assessment else None
     if attempt is None:
         return redirect('exam:entry', token=token)
-    answers = []
-    for aq in assessment.questions.select_related('bank_question'):
-        if aq.bank_question_id and aq.bank_question.question_type == 'essay':
-            answers.append({'question': aq.id, 'text': request.POST.get(f't_{aq.id}', '')})
-        elif aq.bank_question_id:
-            answers.append({'question': aq.id, 'option': request.POST.get(f'q_{aq.id}')})
-        else:
-            answers.append({'question': aq.id, 'choice': request.POST.get(f'q_{aq.id}', '')})
-    services.save_answers(assessment, attempt, answers)
-    services.finalize_attempt(attempt, auto=False)
+
+    # اگر زمان تمام شده، پاسخ‌های جدید را ذخیره نکن؛ فقط تصحیح کن.
+    if attempt.is_time_over:
+        services.finalize_attempt(attempt, auto=True)
+    else:
+        answers = []
+        for aq in assessment.questions.select_related('bank_question'):
+            if aq.bank_question_id and aq.bank_question.question_type == 'essay':
+                answers.append({'question': aq.id, 'text': request.POST.get(f't_{aq.id}', '')})
+            elif aq.bank_question_id:
+                answers.append({'question': aq.id, 'option': request.POST.get(f'q_{aq.id}')})
+            else:
+                answers.append({'question': aq.id, 'choice': request.POST.get(f'q_{aq.id}', '')})
+        services.save_answers(assessment, attempt, answers)
+        services.finalize_attempt(attempt, auto=False)
 
     if getattr(settings, 'AI_ESSAY_GRADING', {}).get('AUTO_GRADE_ON_SUBMIT', True):
         if attempt.answers.filter(grading_status='pending').exists():
@@ -152,8 +157,16 @@ def submitted(request, token):
             attempt = AssessmentAttempt.objects.filter(
                 assessment=assessment, session_key__in=hist).order_by('-started_at').first()
     show_score = assessment.show_result and attempt and attempt.auto_score is not None
+    # محاسبه نمره بخش تشریحی برای نمایش (بدون template filterهای پیچیده).
+    essay_score = None
+    if attempt and attempt.final_score is not None and attempt.auto_score is not None:
+        try:
+            essay_score = round(float(attempt.final_score) - float(attempt.auto_score), 2)
+        except (TypeError, ValueError):
+            essay_score = None
     return render(request, 'exam/submitted.html',
-                  {'assessment': assessment, 'attempt': attempt, 'show_score': show_score})
+                  {'assessment': assessment, 'attempt': attempt,
+                   'show_score': show_score, 'essay_score': essay_score})
 
 
 @login_required

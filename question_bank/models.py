@@ -80,7 +80,13 @@ class BankQuestion(models.Model):
     text = models.TextField(verbose_name='متن سؤال')
     module = models.ForeignKey(
         CurriculumModule, on_delete=models.PROTECT,
-        related_name='questions', verbose_name='پودمان',
+        related_name='questions', null=True, blank=True,
+        verbose_name='پودمان (اختیاری)',
+    )
+    image = models.ImageField(
+        upload_to='question_images/%Y/%m/',
+        null=True, blank=True,
+        verbose_name='تصویر سؤال (اختیاری)',
     )
     topic = models.CharField(max_length=200, blank=True, default='', verbose_name='موضوع')
     difficulty = models.CharField(
@@ -135,11 +141,11 @@ class BankQuestion(models.Model):
 
     @property
     def book(self):
-        return self.module.book
+        return self.module.book if self.module else None
 
     @property
     def grade(self):
-        return self.module.book.grade
+        return self.module.book.grade if self.module else None
 
     @property
     def is_mcq(self):

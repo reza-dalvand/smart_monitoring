@@ -12,7 +12,7 @@
   <a href="?type=essay" class="btn {% if qtype == 'essay' %}btn-primary{% else %}btn-outline-primary{% endif %}">تشریحی</a>
 </div>
 {% endif %}
-<form method="post" id="questionForm" novalidate>
+<form method="post" enctype="multipart/form-data" id="questionForm" novalidate>
   {% csrf_token %}
   <input type="hidden" name="question_type" value="{{ qtype }}">
   {% include "question_bank/_question_fields.html" %}

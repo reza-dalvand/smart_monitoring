@@ -90,17 +90,22 @@ def ordered_questions(assessment, attempt):
 
 
 def build_display_questions(aqs):
-    """فقط داده مجاز برای مرورگر — بدون is_correct/standard_answer/rubric."""
+    """فقط داده مجاز برای مرورگر — بدون is_correct/standard_answer/rubric.
+    عکس سؤال (اگر داشته باشد) به‌صورت URL به مرورگر داده می‌شود.
+    """
     data = []
     for aq in aqs:
         if aq.bank_question_id:
             bq = aq.bank_question
+            image_url = bq.image.url if getattr(bq, 'image', None) else None
             if bq.question_type == QuestionType.MCQ:
                 data.append({'id': aq.id, 'type': 'mcq', 'source': 'bank', 'text': bq.text,
+                             'image': image_url,
                              'options': [{'id': o.id, 'order': o.order, 'text': o.text}
                                          for o in bq.options.all()]})
             else:
-                data.append({'id': aq.id, 'type': 'essay', 'source': 'bank', 'text': bq.text})
+                data.append({'id': aq.id, 'type': 'essay', 'source': 'bank', 'text': bq.text,
+                             'image': image_url})
         elif aq.question_id:
             q = aq.question
             data.append({'id': aq.id, 'type': 'mcq', 'source': 'legacy', 'text': q.text,
@@ -198,17 +203,25 @@ def finalize_attempt(attempt, auto=False):
             if aq.bank_question_id:
                 correct = bool(ans.selected_option and ans.selected_option.is_correct)
             else:
+                # فیلد Question (legacy) در dashboard.models، نامش correct_answer است.
                 correct = bool(ans.selected_choice and
-                               ans.selected_choice == getattr(aq.question, 'correct_choice', None))
+                               ans.selected_choice == getattr(aq.question, 'correct_answer', None))
             ans.is_correct = correct
             ans.auto_score = aq.score if correct else 0.0
             ans.grading_status = AnswerGradingStatus.NOT_REQUIRED
             ans.save(update_fields=['is_correct', 'auto_score', 'grading_status', 'updated_at'])
             mcq_total += ans.auto_score
         else:
-            has_essay = True
-            ans.grading_status = AnswerGradingStatus.PENDING  # AI در مرحله ۵
-            ans.save(update_fields=['grading_status', 'updated_at'])
+            # پاسخ تشریحی خالی: خودکار صفر، بدون تماس با AI.
+            if not (ans.text_answer or '').strip():
+                ans.auto_score = 0.0
+                ans.ai_score = 0.0
+                ans.grading_status = AnswerGradingStatus.COMPLETED
+                ans.save(update_fields=['auto_score', 'ai_score', 'grading_status', 'updated_at'])
+            else:
+                has_essay = True
+                ans.grading_status = AnswerGradingStatus.PENDING  # AI در مرحله ۵
+                ans.save(update_fields=['grading_status', 'updated_at'])
     attempt.auto_score = mcq_total
     attempt.final_score = mcq_total  # تشریحی در مرحله ۵ اضافه می‌شود
     attempt.status = ExamAttemptStatus.AUTO_SUBMITTED if auto else ExamAttemptStatus.SUBMITTED

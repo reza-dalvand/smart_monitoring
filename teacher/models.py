@@ -178,7 +178,8 @@ class Assessment(models.Model):
         'dashboard.Classroom',
         on_delete=models.CASCADE,
         related_name='assessments',
-        verbose_name='کلاس',
+        null=True, blank=True,
+        verbose_name='کلاس (اختیاری)',
     )
     session = models.ForeignKey(
         'dashboard.ClassSession',
@@ -290,7 +291,7 @@ class Assessment(models.Model):
         )
 
     def __str__(self):
-        return f'{self.title} ({self.classroom.name})'
+        return f'{self.title} ({self.classroom.name if self.classroom else "آزمون مهمان"})'
 
 
 class AssessmentQuestion(models.Model):

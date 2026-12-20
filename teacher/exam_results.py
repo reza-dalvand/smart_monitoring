@@ -5,11 +5,12 @@ from django.contrib import messages
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
-
 from .audit import TeacherAuditService
-from .constants import TeacherPermission, ExamAttemptStatus, QuestionType  # noqa: F401
+from .constants import TeacherPermission, ExamAttemptStatus
+from question_bank.constants import QuestionType
 from .decorators import teacher_scope_required, teacher_permission_required
 from .models import AssessmentAttempt, AssessmentAnswer, AssessmentMonitoringEvent
+
 
 SUBMITTED = (ExamAttemptStatus.SUBMITTED, ExamAttemptStatus.AUTO_SUBMITTED)
 
@@ -43,7 +44,8 @@ def results(request, assessment_id):
     qstat = {aq.id: {'total': 0, 'correct': 0, 'aq': aq} for aq in aqs}
     mod = {}
     for aq in aqs:
-        if aq.bank_question_id:
+        # فقط سوالاتی که پودمان دارند در آمار پودمانی جمع می‌شوند (آزمون مهمان = بدون پودمان).
+        if aq.bank_question_id and aq.bank_question.module_id:
             m = aq.bank_question.module
             mod.setdefault(m.id, {'title': str(m), 'earned': 0.0, 'max': 0.0})
             mod[m.id]['max'] += aq.score
@@ -55,7 +57,7 @@ def results(request, assessment_id):
                 if ans.is_correct:
                     s['correct'] += 1
             aq = ans.assessment_question
-            if aq.bank_question_id and ans.auto_score is not None:
+            if aq.bank_question_id and aq.bank_question.module_id and ans.auto_score is not None:
                 m = aq.bank_question.module
                 if m.id in mod:
                     mod[m.id]['earned'] += ans.auto_score
@@ -147,7 +149,7 @@ def results_export_excel(request, assessment_id):
     rows = []
     for a in attempts:
         rows.append([
-            a.first_name, a.last_name, a.class_name,
+            a.first_name, a.last_name, a.class_name or '',
             a.started_at.strftime('%Y-%m-%d %H:%M') if a.started_at else '',
             a.submitted_at.strftime('%Y-%m-%d %H:%M') if a.submitted_at else '',
             len(a.answers.all()),
