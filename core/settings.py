@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     'national.apps.NationalConfig',
     'province.apps.ProvinceConfig',
     'district.apps.DistrictConfig',
+    'question_bank.apps.QuestionBankConfig',
 
     # پکیج‌های جانبی
     'django_bootstrap5',
@@ -167,4 +168,22 @@ AI_QUESTION_GENERATION = {
 AI_RATE_LIMIT = {
     'REQUESTS_PER_MINUTE': 10,
     'REQUESTS_PER_HOUR': 100,
+}
+
+
+# ═══════════════════════════════════════════════
+# تنظیمات تصحیح هوشمند پاسخ تشریحی (مستقل از تولید سؤال)
+# ═══════════════════════════════════════════════
+AI_ESSAY_GRADING = {
+    'API_KEY': os.getenv('GAPGPT_API_KEY', ''),
+    'BASE_URL': 'https://api.gapgpt.app/v1',
+    'MODEL': 'gapgpt-qwen-3.6',
+    'MAX_TOKENS': 2048,
+    'TEMPERATURE': 0.2,
+    'TOP_P': 0.9,
+    'TIMEOUT': 90,
+    'MAX_RETRIES': 2,
+    'RETRY_DELAY': 2,
+    'CONFIDENCE_REVIEW_THRESHOLD': 0.7,
+    'MAX_GRADING_ATTEMPTS': 3,
 }

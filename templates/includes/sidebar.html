@@ -57,6 +57,10 @@
             <div class="menu-item-icon"><i class="bi bi-question-circle-fill"></i></div>
             <span class="menu-item-text">بانک سوال</span>
         </a>
+        <a href="{% url 'question_bank:list' %}" class="menu-item {% if request.resolver_match.namespace == 'question_bank' %}active{% endif %}">
+            <div class="menu-item-icon"><i class="bi bi-collection-fill"></i></div>
+            <span class="menu-item-text">بانک سؤالات تخصصی</span>
+        </a>
         <a href="{% url 'teacher:assessments' %}" class="menu-item {% if 'assessment' in request.resolver_match.url_name %}active{% endif %}">
             <div class="menu-item-icon"><i class="bi bi-clipboard-check-fill"></i></div>
             <span class="menu-item-text">ارزیابی‌ها</span>

@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from . import exam_builder
 
 app_name = 'teacher'
 
@@ -60,6 +61,17 @@ urlpatterns = [
     path('assessments/create/', views.teacher_assessment_create, name='assessment_create'),
     path('assessments/<int:assessment_id>/', views.teacher_assessment_detail, name='assessment_detail'),
     path('assessments/<int:assessment_id>/publish/', views.teacher_assessment_publish, name='assessment_publish'),
+
+
+     # Smart Exam Builder
+    path('assessments/builder/new/', exam_builder.builder_new, name='assessment_builder_new'),
+    path('assessments/<int:assessment_id>/builder/', exam_builder.builder, name='assessment_builder'),
+    path('assessments/<int:assessment_id>/builder/settings/', exam_builder.builder_settings, name='assessment_builder_settings'),
+    path('assessments/<int:assessment_id>/builder/add-bank/', exam_builder.builder_add_bank, name='assessment_builder_add_bank'),
+    path('assessments/<int:assessment_id>/builder/new-question/', exam_builder.builder_new_question, name='assessment_builder_new_question'),
+    path('assessments/<int:assessment_id>/builder/update-questions/', exam_builder.builder_update_questions, name='assessment_builder_update_questions'),
+    path('assessments/<int:assessment_id>/builder/remove-question/<int:aq_id>/', exam_builder.builder_remove_question, name='assessment_builder_remove_question'),
+    path('assessments/<int:assessment_id>/builder/publish/', exam_builder.builder_publish, name='assessment_builder_publish'),
 
     # Homework
     path('homework/', views.teacher_homework, name='homework'),

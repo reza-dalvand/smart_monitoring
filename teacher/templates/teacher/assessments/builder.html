@@ -1,0 +1,111 @@
+{% extends 'teacher/base_teacher.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="t-page-header">
+  <div class="t-page-title"><i class="bi bi-clipboard-check-fill"></i> آزمون‌ساز: {{ assessment.title }}</div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'teacher:assessment_builder_settings' assessment.id %}" class="t-btn t-btn-outline t-btn-sm"><i class="bi bi-sliders"></i> تنظیمات</a>
+    <a href="{% url 'teacher:assessment_builder_new_question' assessment.id %}" class="t-btn t-btn-primary t-btn-sm"><i class="bi bi-plus-circle"></i> سؤال اختصاصی</a>
+    <form method="post" action="{% url 'teacher:assessment_builder_publish' assessment.id %}" class="d-inline">
+      {% csrf_token %}
+      <button type="submit" class="t-btn t-btn-success t-btn-sm"
+        onclick="return confirm('آیا از انتشار این آزمون مطمئن هستید؟ لینک اختصاصی ساخته می‌شود.');">
+        <i class="bi bi-send-fill"></i> انتشار آزمون
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="alert {% if sum_ok %}alert-success{% else %}alert-warning{% endif %} d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <span><i class="bi bi-calculator"></i> مجموع بارم سؤالات: <strong>{{ score_sum }}</strong> از نمره کل <strong>{{ assessment.total_score }}</strong></span>
+  {% if not sum_ok %}<span class="small">برای انتشار، مجموع بارم باید برابر نمره کل باشد.</span>{% else %}<span class="small"><i class="bi bi-check-circle"></i> آماده انتشار</span>{% endif %}
+</div>
+
+<div class="t-card mb-3">
+  <div class="t-card-body">
+    <div class="row g-3 small">
+      <div class="col-6 col-md-3"><span class="text-muted d-block">کلاس</span><strong>{{ assessment.classroom.name }}</strong></div>
+      <div class="col-6 col-md-3"><span class="text-muted d-block">کتاب / پودمان</span><strong>{{ assessment.book.title|default:"—" }}{% if assessment.module %} / {{ assessment.module.title }}{% endif %}</strong></div>
+      <div class="col-6 col-md-2"><span class="text-muted d-block">مدت</span><strong>{{ assessment.duration_minutes }} دقیقه</strong></div>
+      <div class="col-6 col-md-2"><span class="text-muted d-block">دفعات مجاز</span><strong>{{ assessment.max_attempts }}</strong></div>
+      <div class="col-6 col-md-2"><span class="text-muted d-block">نظارت</span><strong>{% if assessment.monitoring_enabled %}فعال{% else %}غیرفعال{% endif %}</strong></div>
+    </div>
+  </div>
+</div>
+
+<div class="t-card mb-3">
+  <div class="t-card-header d-flex justify-content-between align-items-center">
+    <h6 class="t-card-title mb-0"><i class="bi bi-list-ol"></i> سؤالات آزمون</h6>
+    <span class="t-badge info">{{ selected|length }} سؤال</span>
+  </div>
+  <div class="t-card-body">
+    {% if selected %}
+    <form method="post" action="{% url 'teacher:assessment_builder_update_questions' assessment.id %}">
+      {% csrf_token %}
+      <div class="table-responsive">
+        <table class="t-table align-middle">
+          <thead><tr><th style="width:70px">ترتیب</th><th>متن سؤال</th><th>نوع</th><th>منبع</th><th style="width:100px">بارم</th><th style="width:70px">حذف</th></tr></thead>
+          <tbody>
+            {% for aq in selected %}
+            <tr>
+              <td><input type="number" name="order_{{ aq.id }}" value="{{ aq.order }}" min="1" class="t-form-control"></td>
+              <td>{{ aq.text|truncatechars:90 }}</td>
+              <td>{% if aq.question_type == 'mcq' %}<span class="t-badge info">چهارگزینه‌ای</span>{% else %}<span class="t-badge">تشریحی</span>{% endif %}</td>
+              <td>
+                {% if aq.bank_question %}
+                  {% if aq.bank_question.visibility == 'private' %}<span class="t-badge warning">اختصاصی</span>{% else %}<span class="t-badge success">بانک</span>{% endif %}
+                {% else %}<span class="t-badge">کلاسیک</span>{% endif %}
+              </td>
+              <td><input type="number" step="0.25" min="0" name="score_{{ aq.id }}" value="{{ aq.score }}" class="t-form-control"></td>
+              <td class="text-center"><input type="checkbox" name="remove_{{ aq.id }}" class="form-check-input"></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <button type="submit" class="t-btn t-btn-primary t-btn-sm mt-2"><i class="bi bi-check-lg"></i> ذخیره ترتیب و بارم</button>
+    </form>
+    {% else %}
+      {% include "teacher/components/empty_state.html" with icon="bi-question-circle" title="سؤالی اضافه نشده" message="از بانک سؤال انتخاب کنید یا سؤال اختصاصی بسازید." %}
+    {% endif %}
+  </div>
+</div>
+
+<div class="t-card">
+  <div class="t-card-header"><h6 class="t-card-title mb-0"><i class="bi bi-collection"></i> انتخاب از بانک سؤالات</h6></div>
+  <div class="t-card-body">
+    <form method="get" class="row g-2 mb-3">
+      <div class="col-12 col-md-4"><input type="text" name="q" value="{{ filter_form.q.value|default:'' }}" class="form-control" placeholder="جست‌وجو…"></div>
+      <div class="col-6 col-md-2">{{ filter_form.grade }}</div>
+      <div class="col-6 col-md-2">{{ filter_form.book }}</div>
+      <div class="col-6 col-md-2">{{ filter_form.module }}</div>
+      <div class="col-6 col-md-2">{{ filter_form.question_type }}</div>
+      <div class="col-12 col-md-2"><button class="btn btn-outline-primary btn-sm w-100" type="submit"><i class="bi bi-search"></i> فیلتر</button></div>
+    </form>
+    {% if bank_questions %}
+    <form method="post" action="{% url 'teacher:assessment_builder_add_bank' assessment.id %}">
+      {% csrf_token %}
+      <div class="table-responsive">
+        <table class="t-table align-middle">
+          <thead><tr><th style="width:40px"></th><th>متن سؤال</th><th>نوع</th><th>کتاب / پودمان</th><th>بارم</th></tr></thead>
+          <tbody>
+            {% for q in bank_questions %}
+            <tr>
+              <td><input type="checkbox" name="bank_questions" value="{{ q.id }}" class="form-check-input"></td>
+              <td>{{ q.text|truncatechars:90 }}</td>
+              <td>{% if q.is_mcq %}<span class="t-badge info">چهارگزینه‌ای</span>{% else %}<span class="t-badge">تشریحی</span>{% endif %}</td>
+              <td class="small">{{ q.module.book.title }} / {{ q.module.title }}</td>
+              <td>{{ q.suggested_score }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <button type="submit" class="t-btn t-btn-primary t-btn-sm mt-2"><i class="bi bi-plus-lg"></i> افزودن انتخاب‌شده‌ها</button>
+    </form>
+    {% else %}
+      <div class="text-muted text-center py-4">سؤال قابل افزودنی یافت نشد. سؤالات عمومی تأییدشده و سؤالات اختصاصی شما اینجا نمایش داده می‌شوند.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

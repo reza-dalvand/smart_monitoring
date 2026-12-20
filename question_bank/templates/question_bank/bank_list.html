@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load django_bootstrap5 %}
+{% block title %}بانک سؤالات تخصصی{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h4 class="mb-0"><i class="bi bi-collection-fill me-1"></i> بانک سؤالات تخصصی</h4>
+  {% if can_create %}
+  <a href="{% url 'question_bank:create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> سؤال جدید</a>
+  {% endif %}
+</div>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-funnel me-1"></i> جست‌وجو و فیلتر</span>
+    <button class="btn btn-sm btn-outline-secondary d-md-none" type="button"
+            data-bs-toggle="collapse" data-bs-target="#filterBox">نمایش/مخفی</button>
+  </div>
+  <div class="collapse show d-md-block" id="filterBox">
+    <div class="card-body">
+      <form method="get" id="filterForm">
+        <div class="row g-2">
+          <div class="col-12 col-md-4">{{ form.q.label_tag }} {{ form.q }}</div>
+          <div class="col-6 col-md-2">{{ form.grade.label_tag }} {{ form.grade }}</div>
+          <div class="col-6 col-md-3">{{ form.book.label_tag }} {{ form.book }}</div>
+          <div class="col-6 col-md-3">{{ form.module.label_tag }} {{ form.module }}</div>
+          <div class="col-6 col-md-3">{{ form.question_type.label_tag }} {{ form.question_type }}</div>
+          <div class="col-6 col-md-3">{{ form.difficulty.label_tag }} {{ form.difficulty }}</div>
+          {% if is_privileged %}
+          <div class="col-6 col-md-2">{{ form.status.label_tag }} {{ form.status }}</div>
+          <div class="col-6 col-md-2">{{ form.visibility.label_tag }} {{ form.visibility }}</div>
+          <div class="col-12 col-md-2 d-flex align-items-end">
+            <div class="form-check">{{ form.mine }} <label class="form-check-label" for="{{ form.mine.id_for_label }}">فقط سؤالات من</label></div>
+          </div>
+          {% endif %}
+        </div>
+        <div class="mt-3 d-flex gap-2">
+          <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search"></i> اعمال فیلتر</button>
+          <a href="{% url 'question_bank:list' %}" class="btn btn-outline-secondary btn-sm">پاک کردن</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% if page.object_list %}
+<div class="row g-3 row-cols-1 row-cols-md-2">
+  {% for q in page.object_list %}
+  <div class="col">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <div class="d-flex flex-wrap gap-1 mb-2">
+          <span class="badge {% if q.is_mcq %}bg-info{% else %}bg-secondary{% endif %}">{{ q.get_question_type_display }}</span>
+          <span class="badge bg-light text-dark border">{{ q.get_difficulty_display }}</span>
+          <span class="badge {% if q.visibility == 'public' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ q.get_visibility_display }}</span>
+          <span class="badge {% if q.status == 'approved' %}bg-success{% elif q.status == 'draft' %}bg-secondary{% else %}bg-danger{% endif %}">{{ q.get_status_display }}</span>
+        </div>
+        <p class="mb-2">{{ q.text|truncatechars:140 }}</p>
+        <div class="small text-muted">
+          <i class="bi bi-book"></i> {{ q.module.book.title }} — {{ q.module.title }}
+          <span class="mx-1">|</span> پایه {{ q.module.book.get_grade_display }}
+          {% if q.topic %}<span class="mx-1">|</span> {{ q.topic }}{% endif %}
+        </div>
+      </div>
+      <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+        <span class="small text-muted">بارم: {{ q.suggested_score }}</span>
+        <a href="{% url 'question_bank:detail' q.pk %}" class="btn btn-sm btn-outline-primary">مشاهده</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% if page.has_other_pages %}
+<nav class="mt-3"><ul class="pagination justify-content-center flex-wrap">
+  {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page.previous_page_number }}{% for k,v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v|urlencode }}{% endif %}{% endfor %}">قبلی</a></li>{% endif %}
+  <li class="page-item disabled"><span class="page-link">صفحه {{ page.number }} از {{ page.paginator.num_pages }}</span></li>
+  {% if page.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page.next_page_number }}{% for k,v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v|urlencode }}{% endif %}{% endfor %}">بعدی</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+{% else %}
+<div class="card shadow-sm"><div class="card-body text-center text-muted py-5">
+  <i class="bi bi-inbox fs-1 d-block mb-2"></i> سؤالی یافت نشد.
+</div></div>
+{% endif %}
+
+<script>
+(function(){
+  const grade=document.getElementById('id_grade');
+  const book=document.getElementById('id_book');
+  const module=document.getElementById('id_module');
+  if(!grade||!book) return;
+  function fill(sel,items,label){
+    const cur=sel.value; sel.innerHTML='';
+    const o=document.createElement('option');o.value='';o.textContent=label;sel.appendChild(o);
+    items.forEach(it=>{const op=document.createElement('option');op.value=it.id;op.textContent=it.title;sel.appendChild(op);});
+    sel.value=cur;
+  }
+  grade.addEventListener('change',()=>{
+    fetch("{% url 'question_bank:api_books' %}?grade="+encodeURIComponent(grade.value))
+      .then(r=>r.json()).then(d=>{fill(book,d.books,'همه کتاب‌ها'); if(module)fill(module,[],'همه پودمان‌ها');});
+  });
+  if(book&&module){
+    book.addEventListener('change',()=>{
+      fetch("{% url 'question_bank:api_modules' %}?book="+encodeURIComponent(book.value))
+        .then(r=>r.json()).then(d=>fill(module,d.modules,'همه پودمان‌ها'));
+    });
+  }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'teacher/base_teacher.html' %}
+{% load django_bootstrap5 %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="t-page-header">
+  <div class="t-page-title"><i class="bi bi-pencil-square"></i> سؤال اختصاصی جدید</div>
+  <a href="{% url 'teacher:assessment_builder' assessment.id %}" class="t-btn t-btn-outline t-btn-sm"><i class="bi bi-arrow-right"></i> بازگشت به آزمون‌ساز</a>
+</div>
+<div class="alert alert-info small">این سؤال به‌صورت <strong>اختصاصی</strong> ثبت می‌شود و فقط در آزمون‌های شما قابل استفاده است.</div>
+{% if is_create %}
+<div class="btn-group mb-3" role="group">
+  <a href="?type=mcq" class="btn {% if qtype == 'mcq' %}btn-primary{% else %}btn-outline-primary{% endif %}">چهارگزینه‌ای</a>
+  <a href="?type=essay" class="btn {% if qtype == 'essay' %}btn-primary{% else %}btn-outline-primary{% endif %}">تشریحی</a>
+</div>
+{% endif %}
+<form method="post" id="questionForm" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="question_type" value="{{ qtype }}">
+  <input type="hidden" name="visibility" value="private">
+  {% include "question_bank/_question_fields.html" %}
+  <div class="d-flex gap-2">
+    <button type="submit" class="t-btn t-btn-primary"><i class="bi bi-check-lg"></i> ساخت و افزودن به آزمون</button>
+    <a href="{% url 'teacher:assessment_builder' assessment.id %}" class="t-btn t-btn-outline">انصراف</a>
+  </div>
+</form>
+{% endblock %}

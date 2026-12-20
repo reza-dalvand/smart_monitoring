@@ -4,9 +4,14 @@
 {% block content %}
 <div class="t-page-header">
     <div class="t-page-title"><i class="bi bi-clipboard-check-fill"></i> ارزیابی‌ها</div>
-    <a href="{% url 'teacher:assessment_create' %}" class="t-btn t-btn-primary t-btn-sm">
-        <i class="bi bi-plus-circle"></i> ایجاد ارزیابی
-    </a>
+    <div class="d-flex gap-2">
+        <a href="{% url 'teacher:assessment_builder_new' %}" class="t-btn t-btn-primary t-btn-sm">
+            <i class="bi bi-stars"></i> آزمون هوشمند جدید
+        </a>
+        <a href="{% url 'teacher:assessment_create' %}" class="t-btn t-btn-outline t-btn-sm">
+            <i class="bi bi-plus-circle"></i> ایجاد ارزیابی (کلاسیک)
+        </a>
+    </div>
 </div>
 
 <div class="t-card">
@@ -48,6 +53,11 @@
                             <a href="{% url 'teacher:assessment_detail' assessment.id %}" class="t-btn t-btn-outline t-btn-sm">
                                 <i class="bi bi-eye"></i> جزئیات
                             </a>
+                            {% if assessment.status == 'draft' %}
+                            <a href="{% url 'teacher:assessment_builder' assessment.id %}" class="t-btn t-btn-outline t-btn-sm">
+                                <i class="bi bi-sliders"></i> آزمون‌ساز
+                            </a>
+                            {% endif %}
                         </td>
                     </tr>
                     {% endfor %}

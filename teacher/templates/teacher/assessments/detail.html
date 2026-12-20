@@ -6,6 +6,9 @@
     <div class="t-page-title"><i class="bi bi-clipboard-check-fill"></i> {{ assessment.title }}</div>
     <div class="d-flex gap-2">
         {% if assessment.status == 'draft' %}
+        <a href="{% url 'teacher:assessment_builder' assessment.id %}" class="t-btn t-btn-primary">
+            <i class="bi bi-sliders"></i> آزمون‌ساز
+        </a>
         <form method="post" action="{% url 'teacher:assessment_publish' assessment.id %}">
             {% csrf_token %}
             <button type="submit" class="t-btn t-btn-success"
@@ -53,6 +56,37 @@
     </div>
 </div>
 
+{% if assessment.status == 'published' and assessment.public_token %}
+<!-- Public Exam Link -->
+<div class="t-card mb-4">
+    <div class="t-card-header">
+        <h6 class="t-card-title"><i class="bi bi-link-45deg"></i> لینک اختصاصی آزمون</h6>
+    </div>
+    <div class="t-card-body">
+        <div class="input-group">
+            <input type="text" id="examLink" class="t-form-control" readonly
+                   value="{{ request.scheme }}://{{ request.get_host }}/exam/{{ assessment.public_token }}/">
+            <button class="t-btn t-btn-outline" type="button" onclick="copyExamLink()">
+                <i class="bi bi-clipboard"></i> کپی
+            </button>
+        </div>
+        <div class="form-text">این لینک را در اختیار دانش‌آموزان قرار دهید. شرکت بدون ورود به سامانه نیز ممکن است.</div>
+    </div>
+</div>
+<script>
+function copyExamLink(){
+  const el = document.getElementById('examLink');
+  el.select();
+  el.setSelectionRange(0, 99999);
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(el.value);
+  } else {
+    document.execCommand('copy');
+  }
+}
+</script>
+{% endif %}
+
 <!-- Questions -->
 <div class="t-card">
     <div class="t-card-header">
@@ -75,7 +109,7 @@
                     {% for aq in questions %}
                     <tr>
                         <td><strong>{{ aq.order }}</strong></td>
-                        <td>{{ aq.question.text|truncatechars:80 }}</td>
+                        <td>{{ aq.text|truncatechars:80 }}</td>
                         <td>{{ aq.score }}</td>
                         <td>
                             {% if aq.difficulty == 'easy' %}

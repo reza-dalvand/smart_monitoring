@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load django_bootstrap5 %}
+{% block title %}{% if is_create %}سؤال جدید{% else %}ویرایش سؤال{% endif %}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h4 class="mb-0"><i class="bi bi-pencil-square me-1"></i> {% if is_create %}ثبت سؤال جدید{% else %}ویرایش سؤال{% endif %}</h4>
+  <a href="{% url 'question_bank:list' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-right"></i> بازگشت</a>
+</div>
+{% if is_create %}
+<div class="btn-group mb-3" role="group">
+  <a href="?type=mcq" class="btn {% if qtype == 'mcq' %}btn-primary{% else %}btn-outline-primary{% endif %}">چهارگزینه‌ای</a>
+  <a href="?type=essay" class="btn {% if qtype == 'essay' %}btn-primary{% else %}btn-outline-primary{% endif %}">تشریحی</a>
+</div>
+{% endif %}
+<form method="post" id="questionForm" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="question_type" value="{{ qtype }}">
+  {% include "question_bank/_question_fields.html" %}
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> {% if is_create %}ثبت سؤال{% else %}ذخیره تغییرات{% endif %}</button>
+    <a href="{% url 'question_bank:list' %}" class="btn btn-outline-secondary">انصراف</a>
+  </div>
+</form>
+{% endblock %}

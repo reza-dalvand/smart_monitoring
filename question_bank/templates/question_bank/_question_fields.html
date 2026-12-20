@@ -1,0 +1,142 @@
+{% load django_bootstrap5 %}
+{% if form.non_field_errors %}
+<div class="alert alert-danger">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>
+{% endif %}
+<div class="card shadow-sm mb-3">
+  <div class="card-header bg-white">اطلاعات سؤال</div>
+  <div class="card-body">
+    {% bootstrap_field form.text %}
+    <div class="row g-2">
+      <div class="col-12 col-md-4">{% bootstrap_field form.grade %}</div>
+      <div class="col-12 col-md-4">{% bootstrap_field form.book %}</div>
+      <div class="col-12 col-md-4">{% bootstrap_field form.module %}</div>
+    </div>
+    <div class="row g-2">
+      <div class="col-12 col-md-4">{% bootstrap_field form.topic %}</div>
+      <div class="col-6 col-md-4">{% bootstrap_field form.difficulty %}</div>
+      <div class="col-6 col-md-4">{% bootstrap_field form.suggested_score %}</div>
+    </div>
+    {% bootstrap_field form.explanation %}
+    {% if is_privileged %}{% bootstrap_field form.visibility %}{% endif %}
+  </div>
+</div>
+
+{% if qtype == 'mcq' %}
+<div class="card shadow-sm mb-3" id="mcqSection">
+  <div class="card-header bg-white">گزینه‌ها (دقیقاً یک گزینه صحیح را علامت بزنید)</div>
+  <div class="card-body">
+    {{ option_formset.management_form }}
+    {% if option_formset.non_form_errors %}
+    <div class="alert alert-danger">{% for e in option_formset.non_form_errors %}<div>{{ e }}</div>{% endfor %}</div>
+    {% endif %}
+    {% for of in option_formset %}
+    <div class="row g-2 align-items-center mb-2">
+      {{ of.id }}{{ of.order }}
+      <div class="col-12 col-md-8">{% bootstrap_field of.text show_label=False %}</div>
+      <div class="col-12 col-md-4">
+        <div class="form-check">{{ of.is_correct }}
+          <label class="form-check-label" for="{{ of.is_correct.id_for_label }}">گزینه صحیح</label>
+        </div>
+      </div>
+      {% if of.text.errors %}<div class="col-12 text-danger small">{{ of.text.errors }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+<div class="card shadow-sm mb-3" id="essaySection">
+  <div class="card-header bg-white">پاسخ استاندارد و معیارهای تصحیح</div>
+  <div class="card-body">
+    {% bootstrap_field form.standard_answer %}
+    {{ rubric_formset.management_form }}
+    {% if rubric_formset.non_form_errors %}
+    <div class="alert alert-danger">{% for e in rubric_formset.non_form_errors %}<div>{{ e }}</div>{% endfor %}</div>
+    {% endif %}
+    <div id="rubricForms">
+      {% for rf in rubric_formset %}
+      <div class="rubric-form card mb-2">
+        <div class="card-body py-2">
+          {{ rf.id }}
+          <div class="row g-2">
+            <div class="col-12 col-md-4">{% bootstrap_field rf.title %}</div>
+            <div class="col-6 col-md-3">{% bootstrap_field rf.max_score %}</div>
+            <div class="col-6 col-md-3">{% bootstrap_field rf.order %}</div>
+            <div class="col-12 col-md-2 d-flex align-items-end">
+              <button type="button" class="btn btn-outline-danger btn-sm remove-rubric w-100">حذف</button>
+            </div>
+            <div class="col-12">{% bootstrap_field rf.expected_concept %}</div>
+            <div class="col-12">{% bootstrap_field rf.description %}</div>
+          </div>
+          <div class="d-none">{{ rf.DELETE }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" id="addRubric" class="btn btn-outline-primary btn-sm"><i class="bi bi-plus"></i> افزودن معیار</button>
+    <div class="form-text">مجموع بارم معیارها باید برابر بارم پیشنهادی سؤال باشد.</div>
+    <div id="rubricEmpty" class="d-none">
+      <div class="rubric-form card mb-2">
+        <div class="card-body py-2">
+          <div class="row g-2">
+            <div class="col-12 col-md-4">{% bootstrap_field rubric_formset.empty_form.title %}</div>
+            <div class="col-6 col-md-3">{% bootstrap_field rubric_formset.empty_form.max_score %}</div>
+            <div class="col-6 col-md-3">{% bootstrap_field rubric_formset.empty_form.order %}</div>
+            <div class="col-12 col-md-2 d-flex align-items-end">
+              <button type="button" class="btn btn-outline-danger btn-sm remove-rubric w-100">حذف</button>
+            </div>
+            <div class="col-12">{% bootstrap_field rubric_formset.empty_form.expected_concept %}</div>
+            <div class="col-12">{% bootstrap_field rubric_formset.empty_form.description %}</div>
+          </div>
+          <div class="d-none">{{ rubric_formset.empty_form.DELETE }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+<script>
+(function(){
+  const grade=document.getElementById('id_grade');
+  const book=document.getElementById('id_book');
+  const module=document.getElementById('id_module');
+  function fill(sel,items,label){
+    if(!sel)return; const cur=sel.value; sel.innerHTML='';
+    const o=document.createElement('option');o.value='';o.textContent=label;sel.appendChild(o);
+    items.forEach(it=>{const op=document.createElement('option');op.value=it.id;
+      op.textContent=(it.number?('پودمان '+it.number+' — '):'')+it.title;sel.appendChild(op);});
+    sel.value=cur;
+  }
+  if(grade&&book){
+    grade.addEventListener('change',()=>{
+      fetch("{% url 'question_bank:api_books' %}?grade="+encodeURIComponent(grade.value))
+        .then(r=>r.json()).then(d=>{fill(book,d.books,'انتخاب کتاب');fill(module,[],'انتخاب پودمان');});
+    });
+  }
+  if(book&&module){
+    book.addEventListener('change',()=>{
+      fetch("{% url 'question_bank:api_modules' %}?book="+encodeURIComponent(book.value))
+        .then(r=>r.json()).then(d=>fill(module,d.modules,'انتخاب پودمان'));
+    });
+  }
+  const addBtn=document.getElementById('addRubric');
+  if(addBtn){
+    const container=document.getElementById('rubricForms');
+    const empty=document.getElementById('rubricEmpty');
+    const total=document.getElementById('id_rubrics-TOTAL_FORMS');
+    addBtn.addEventListener('click',()=>{
+      const idx=parseInt(total.value,10);
+      const html=empty.innerHTML.replace(/__prefix__/g,idx);
+      const wrap=document.createElement('div');wrap.innerHTML=html;
+      container.appendChild(wrap.firstElementChild);
+      total.value=idx+1;
+    });
+    container.addEventListener('click',e=>{
+      const btn=e.target.closest('.remove-rubric'); if(!btn)return;
+      const row=btn.closest('.rubric-form');
+      const del=row.querySelector('input[type=checkbox][name$="-DELETE"]');
+      if(del){del.checked=true;}
+      row.style.display='none';
+    });
+  }
+})();
+</script>

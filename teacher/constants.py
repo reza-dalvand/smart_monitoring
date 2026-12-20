@@ -281,3 +281,57 @@ TEACHER_ALL_PERMISSIONS = {
     TeacherPermission.FOLLOWUP_SUGGEST,
     TeacherPermission.AI_GENERATE,
 }
+
+# ──────────────────────────────────────────────────────────
+#  Exam System (توسعه آزمون هوشمند — افزودنی، بدون تغییر مقادیر قبلی)
+# ──────────────────────────────────────────────────────────
+class ExamAttemptStatus:
+    IN_PROGRESS = 'in_progress'
+    SUBMITTED = 'submitted'
+    AUTO_SUBMITTED = 'auto_submitted'
+    EXPIRED = 'expired'
+    CHOICES = (
+        (IN_PROGRESS, 'در حال برگزاری'),
+        (SUBMITTED, 'ارسال شده'),
+        (AUTO_SUBMITTED, 'ارسال خودکار (پایان زمان/تخلف)'),
+        (EXPIRED, 'منقضی شده'),
+    )
+
+
+class AnswerGradingStatus:
+    NOT_REQUIRED = 'not_required'
+    PENDING = 'pending'
+    PROCESSING = 'processing'
+    COMPLETED = 'completed'
+    NEEDS_REVIEW = 'needs_review'
+    FAILED = 'failed'
+    CHOICES = (
+        (NOT_REQUIRED, 'بدون نیاز به تصحیح'),
+        (PENDING, 'در انتظار تصحیح'),
+        (PROCESSING, 'در حال تصحیح'),
+        (COMPLETED, 'تصحیح شده'),
+        (NEEDS_REVIEW, 'نیازمند بررسی معلم'),
+        (FAILED, 'خطا در تصحیح'),
+    )
+
+
+class MonitoringEventType:
+    HIDDEN = 'hidden'
+    VISIBLE = 'visible'
+    BLUR = 'blur'
+    FOCUS = 'focus'
+    PAGEHIDE = 'pagehide'
+    CHOICES = (
+        (HIDDEN, 'خروج از صفحه (پنهان شدن)'),
+        (VISIBLE, 'بازگشت به صفحه'),
+        (BLUR, 'خروج فوکوس پنجره'),
+        (FOCUS, 'بازگشت فوکوس پنجره'),
+        (PAGEHIDE, 'ترک صفحه آزمون'),
+    )
+
+
+class GradeSource:
+    AI = 'ai'
+    TEACHER = 'teacher'
+    SYSTEM = 'system'
+    CHOICES = ((AI, 'هوش مصنوعی'), (TEACHER, 'معلم'), (SYSTEM, 'سیستم'))

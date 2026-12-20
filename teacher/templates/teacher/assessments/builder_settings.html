@@ -1,0 +1,83 @@
+{% extends 'teacher/base_teacher.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="t-page-header">
+  <div class="t-page-title"><i class="bi bi-sliders"></i> {{ title }}</div>
+  {% if not is_new %}
+  <a href="{% url 'teacher:assessment_builder' assessment.id %}" class="t-btn t-btn-outline t-btn-sm"><i class="bi bi-arrow-right"></i> بازگشت به آزمون‌ساز</a>
+  {% else %}
+  <a href="{% url 'teacher:assessments' %}" class="t-btn t-btn-outline t-btn-sm"><i class="bi bi-arrow-right"></i> بازگشت</a>
+  {% endif %}
+</div>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+  <div class="alert alert-danger">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>
+  {% endif %}
+  <div class="t-card mb-3">
+    <div class="t-card-header"><h6 class="t-card-title"><i class="bi bi-info-circle"></i> اطلاعات آزمون</h6></div>
+    <div class="t-card-body">
+      {% include "teacher/assessments/_field.html" with field=form.title %}
+      <div class="row g-2">
+        <div class="col-12 col-md-6">{% include "teacher/assessments/_field.html" with field=form.classroom %}</div>
+        <div class="col-12 col-md-6">{% include "teacher/assessments/_field.html" with field=form.topic %}</div>
+        <div class="col-12 col-md-6">{% include "teacher/assessments/_field.html" with field=form.book %}</div>
+        <div class="col-12 col-md-6">{% include "teacher/assessments/_field.html" with field=form.module %}</div>
+      </div>
+    </div>
+  </div>
+  <div class="t-card mb-3">
+    <div class="t-card-header"><h6 class="t-card-title"><i class="bi bi-clock"></i> زمان و نمره</h6></div>
+    <div class="t-card-body">
+      <div class="row g-2">
+        <div class="col-6 col-md-3">{% include "teacher/assessments/_field.html" with field=form.duration_minutes %}</div>
+        <div class="col-6 col-md-3">{% include "teacher/assessments/_field.html" with field=form.total_score %}</div>
+        <div class="col-6 col-md-3">{% include "teacher/assessments/_field.html" with field=form.max_attempts %}</div>
+      </div>
+      <div class="row g-2">
+        <div class="col-12 col-md-6">{% include "teacher/assessments/_field.html" with field=form.start_time %}</div>
+        <div class="col-12 col-md-6">{% include "teacher/assessments/_field.html" with field=form.end_time %}</div>
+      </div>
+    </div>
+  </div>
+  <div class="t-card mb-3">
+    <div class="t-card-header"><h6 class="t-card-title"><i class="bi bi-gear"></i> تنظیمات عمومی</h6></div>
+    <div class="t-card-body">
+      {% include "teacher/assessments/_check.html" with field=form.randomize_questions %}
+      {% include "teacher/assessments/_check.html" with field=form.show_result %}
+      {% include "teacher/assessments/_check.html" with field=form.allow_guest_access %}
+      {% include "teacher/assessments/_check.html" with field=form.guest_require_class_match %}
+    </div>
+  </div>
+  <div class="t-card mb-3">
+    <div class="t-card-header"><h6 class="t-card-title"><i class="bi bi-eye"></i> نظارت بر آزمون</h6></div>
+    <div class="t-card-body">
+      {% include "teacher/assessments/_check.html" with field=form.monitoring_enabled %}
+      {% include "teacher/assessments/_check.html" with field=form.show_exit_warning %}
+      {% include "teacher/assessments/_check.html" with field=form.auto_submit_on_violation %}
+      <div class="row g-2">
+        <div class="col-6 col-md-4">{% include "teacher/assessments/_field.html" with field=form.max_allowed_exits %}</div>
+        <div class="col-6 col-md-4">{% include "teacher/assessments/_field.html" with field=form.exit_flag_threshold %}</div>
+      </div>
+      <div class="form-text">ارسال خودکار پس از تخلف به‌صورت پیش‌فرض غیرفعال است. خروج از صفحه به‌تنهایی باعث کسر نمره نمی‌شود.</div>
+    </div>
+  </div>
+  <button type="submit" class="t-btn t-btn-primary"><i class="bi bi-check-lg"></i> {% if is_new %}ایجاد آزمون و افزودن سؤال{% else %}ذخیره تنظیمات{% endif %}</button>
+</form>
+<script>
+(function(){
+  const book=document.getElementById('id_book');
+  const module=document.getElementById('id_module');
+  if(book&&module){
+    book.addEventListener('change',()=>{
+      fetch("{% url 'question_bank:api_modules' %}?book="+encodeURIComponent(book.value))
+        .then(r=>r.json()).then(d=>{
+          const cur=module.value; module.innerHTML='<option value="">---------</option>';
+          d.modules.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent='پودمان '+m.number+' — '+m.title;module.appendChild(o);});
+          module.value=cur;
+        });
+    });
+  }
+})();
+</script>
+{% endblock %}
