@@ -151,9 +151,9 @@ FACE_MEDIAPIPE_MODEL = 'face/mediapipe/face_landmarker.task'
 # تنظیمات هوش مصنوعی
 # ═══════════════════════════════════════════════
 AI_QUESTION_GENERATION = {
-    'API_KEY': os.getenv('GAPGPT_API_KEY', ''),
+    'API_KEY': os.getenv('GAPGPT_API_KEY', 'sk-TZEzM1DInDxjJYm5sKKU7tWcJmFydAjiJ2jYaQDpoY52jOk6'),
     'BASE_URL': 'https://api.gapgpt.app/v1',
-    'MODEL': 'gapgpt-qwen-3.6',
+    'MODEL': 'gapgpt-gemma-26b-a4b',
     'MAX_TOKENS': 4096,
     'TEMPERATURE': 0.7,
     'TOP_P': 0.9,
@@ -176,9 +176,9 @@ AI_RATE_LIMIT = {
 # تنظیمات تصحیح هوشمند پاسخ تشریحی (مستقل از تولید سؤال)
 # ═══════════════════════════════════════════════
 AI_ESSAY_GRADING = {
-    'API_KEY': os.getenv('GAPGPT_API_KEY', ''),
+    'API_KEY': os.getenv('GAPGPT_API_KEY', 'sk-TZEzM1DInDxjJYm5sKKU7tWcJmFydAjiJ2jYaQDpoY52jOk6'),
     'BASE_URL': 'https://api.gapgpt.app/v1',
-    'MODEL': 'gapgpt-qwen-3.6',
+    'MODEL': 'gapgpt-gemma-26b-a4b',
     'MAX_TOKENS': 2048,
     'TEMPERATURE': 0.2,
     'TOP_P': 0.9,
