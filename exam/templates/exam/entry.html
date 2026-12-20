@@ -1,0 +1,28 @@
+{% extends 'exam/base_exam.html' %}
+{% block title %}{{ assessment.title }}{% endblock %}
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h4 class="mb-3"><i class="bi bi-clipboard-check"></i> {{ assessment.title }}</h4>
+    <div class="row small text-muted g-2 mb-3">
+      <div class="col-6 col-md-3">کلاس: <strong>{{ assessment.classroom.name }}</strong></div>
+      <div class="col-6 col-md-3">مدت: <strong>{{ assessment.duration_minutes }} دقیقه</strong></div>
+      <div class="col-6 col-md-3">نمره کل: <strong>{{ assessment.total_score }}</strong></div>
+      <div class="col-6 col-md-3">دفعات مجاز: <strong>{{ assessment.max_attempts }}</strong></div>
+    </div>
+    {% if assessment.monitoring_enabled %}
+    <div class="alert alert-warning small"><i class="bi bi-eye"></i> در این آزمون خروج از صفحه آزمون ثبت و به معلم گزارش می‌شود.</div>
+    {% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+      <div class="row g-2">
+        <div class="col-12 col-md-4"><label class="form-label">{{ form.first_name.label }}</label>{{ form.first_name }}{% for e in form.first_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+        <div class="col-12 col-md-4"><label class="form-label">{{ form.last_name.label }}</label>{{ form.last_name }}{% for e in form.last_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+        <div class="col-12 col-md-4"><label class="form-label">{{ form.class_name.label }}</label>{{ form.class_name }}{% for e in form.class_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg w-100 mt-3"><i class="bi bi-play-fill"></i> شروع آزمون</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

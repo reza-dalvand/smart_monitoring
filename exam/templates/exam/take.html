@@ -1,0 +1,165 @@
+{% extends 'exam/base_exam.html' %}
+{% block title %}{{ assessment.title }}{% endblock %}
+{% block content %}
+<div class="exam-toolbar d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <strong>{{ assessment.title }}</strong>
+  <div class="d-flex align-items-center gap-3">
+    <span class="text-muted small"><i class="bi bi-person"></i> {{ attempt.full_name }}</span>
+    <span class="timer fs-5" id="timer">--:--</span>
+  </div>
+</div>
+<div id="exitWarn" class="alert alert-warning d-none"></div>
+<div id="saveStatus" class="small text-muted mb-2"></div>
+<div class="print-block"><h4>چاپ صفحه آزمون مجاز نیست.</h4></div>
+
+<div class="exam-content" id="examContent">
+<form method="post" action="{% url 'exam:submit' token=assessment.public_token %}" id="examForm">
+  {% csrf_token %}
+  {% for q in questions %}
+  <div class="card mb-3 exam-question" data-qid="{{ q.id }}" data-type="{{ q.type }}" data-source="{{ q.source }}">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center">
+        <strong>سؤال {{ forloop.counter }}</strong>
+        <span class="badge bg-secondary">{% if q.type == 'mcq' %}چهارگزینه‌ای{% else %}تشریحی{% endif %}</span>
+      </div>
+      <p class="mt-2 q-text">{{ q.text|linebreaksbr }}</p>
+      {% if q.type == 'mcq' %}
+        {% if q.source == 'bank' %}
+          {% for o in q.options %}
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="radio" name="q_{{ q.id }}" id="opt_{{ o.id }}" value="{{ o.id }}">
+            <label class="form-check-label" for="opt_{{ o.id }}">{{ o.text }}</label>
+          </div>
+          {% endfor %}
+        {% else %}
+          {% for o in q.legacy %}
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="radio" name="q_{{ q.id }}" id="opt_{{ q.id }}_{{ o.key }}" value="{{ o.key }}">
+            <label class="form-check-label" for="opt_{{ q.id }}_{{ o.key }}">{{ o.text }}</label>
+          </div>
+          {% endfor %}
+        {% endif %}
+      {% else %}
+        <textarea class="form-control" name="t_{{ q.id }}" rows="5" placeholder="پاسخ تشریحی خود را بنویسید…"></textarea>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+  <button type="submit" class="btn btn-success btn-lg w-100 mb-4"
+          onclick="return confirm('آیا از ارسال نهایی آزمون مطمئن هستید؟');">
+    <i class="bi bi-send-fill"></i> ارسال آزمون
+  </button>
+</form>
+</div>
+
+{{ saved|json_script:"saved-answers" }}
+<div class="watermark" id="watermark" data-text="{{ watermark }}"></div>
+
+<script>
+(function(){
+  const TOKEN="{{ assessment.public_token }}";
+  const SAVE_URL="{% url 'exam:save' token=assessment.public_token %}";
+  const EVENT_URL="{% url 'exam:event' token=assessment.public_token %}";
+  const DONE_URL="{% url 'exam:submitted' token=assessment.public_token %}";
+  const MONITOR={{ monitoring|yesno:"true,false" }};
+  const ATTEMPT_ID={{ attempt.id }};
+  const csrf=document.querySelector('[name=csrfmiddlewaretoken]').value;
+  const form=document.getElementById('examForm');
+  const timerEl=document.getElementById('timer');
+  const statusEl=document.getElementById('saveStatus');
+  const warnEl=document.getElementById('exitWarn');
+  let remaining={{ remaining }};
+  let submitted=false;
+
+  // ── بازیابی پاسخ‌های ذخیره‌شده ──
+  const saved=JSON.parse(document.getElementById('saved-answers').textContent||'{}');
+  document.querySelectorAll('.exam-question').forEach(card=>{
+    const qid=card.dataset.qid, s=saved[qid]; if(!s)return;
+    if(card.dataset.type==='mcq'){
+      const val=card.dataset.source==='bank'?s.option:s.choice;
+      if(val){const r=card.querySelector('input[value="'+val+'"]'); if(r)r.checked=true;}
+    }else if(s.text){card.querySelector('textarea').value=s.text;}
+  });
+
+  // ── تایمر سمت سرور ──
+  function fmt(s){const m=Math.floor(s/60),x=s%60;return String(m).padStart(2,'0')+':'+String(x).padStart(2,'0');}
+  function tick(){
+    if(submitted)return;
+    timerEl.textContent=fmt(Math.max(0,remaining));
+    if(remaining<=0){autoSubmit();return;}
+    remaining--;
+  }
+  tick(); setInterval(tick,1000);
+  function autoSubmit(){if(submitted)return;submitted=true;form.submit();}
+
+  // ── جمع‌آوری پاسخ‌ها ──
+  function collect(){
+    const out=[];
+    document.querySelectorAll('.exam-question').forEach(card=>{
+      const qid=card.dataset.qid;
+      if(card.dataset.type==='mcq'){
+        const r=card.querySelector('input[type=radio]:checked');
+        if(card.dataset.source==='bank')out.push({question:qid,option:r?r.value:null});
+        else out.push({question:qid,choice:r?r.value:''});
+      }else{out.push({question:qid,text:card.querySelector('textarea').value});}
+    });
+    return out;
+  }
+
+  // ── ذخیره خودکار + آفلاین ──
+  const LS_KEY='exam_answers_'+ATTEMPT_ID;
+  let saveTimer=null;
+  function doSave(){
+    if(submitted)return;
+    const answers=collect();
+    localStorage.setItem(LS_KEY,JSON.stringify(answers));
+    fetch(SAVE_URL,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrf},
+      body:JSON.stringify({answers:answers})})
+      .then(r=>r.json()).then(d=>{
+        if(d.submitted){submitted=true;location.href=DONE_URL;return;}
+        if(typeof d.remaining==='number')remaining=d.remaining;
+        statusEl.textContent='آخرین ذخیره: '+new Date().toLocaleTimeString('fa-IR');
+      }).catch(()=>{statusEl.textContent='آفلاین — پاسخ‌ها locally نگه داشته شد و پس از اتصال ارسال می‌شود.';});
+  }
+  function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(doSave,1200);}
+  form.addEventListener('change',scheduleSave);
+  form.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')scheduleSave();});
+  setInterval(doSave,12000);
+  window.addEventListener('online',doSave);
+
+  // ── نظارت بر خروج ──
+  function uid(){return (crypto.randomUUID?crypto.randomUUID():'e'+Date.now()+Math.random().toString(16).slice(2));}
+  function sendEvent(type,keepalive){
+    if(!MONITOR||submitted)return;
+    fetch(EVENT_URL,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrf},
+      body:JSON.stringify({type:type,uid:uid(),meta:{t:Date.now()}}),keepalive:!!keepalive})
+      .then(r=>r.json()).then(d=>{
+        if(d.auto_submitted){submitted=true;location.href=DONE_URL;return;}
+        if(d.warn&&(type==='visible'||type==='focus')){
+          warnEl.textContent='توجه! خروج شما از صفحه آزمون ثبت شد. این رویداد در گزارش آزمون برای معلم قابل مشاهده است.';
+          warnEl.classList.remove('d-none');
+        }
+      }).catch(()=>{});
+  }
+  document.addEventListener('visibilitychange',()=>{sendEvent(document.hidden?'hidden':'visible',document.hidden);});
+  window.addEventListener('blur',()=>sendEvent('blur'));
+  window.addEventListener('focus',()=>sendEvent('focus'));
+  window.addEventListener('pagehide',()=>sendEvent('pagehide',true));
+
+  // ── محدودیت کپی (بازدارنده، نه قطعی) ──
+  const content=document.getElementById('examContent');
+  function inEditable(t){return t&&(t.tagName==='TEXTAREA'||t.tagName==='INPUT');}
+  ['contextmenu','copy','cut','dragstart'].forEach(ev=>{
+    content.addEventListener(ev,e=>{if(!inEditable(e.target))e.preventDefault();});
+  });
+
+  // ── واترمارک ──
+  const wm=document.getElementById('watermark');
+  const txt=wm.dataset.text+' | '+new Date().toLocaleString('fa-IR');
+  for(let y=0;y<8;y++){for(let x=0;x<4;x++){
+    const s=document.createElement('span');s.textContent=txt;
+    s.style.top=(y*14)+'%';s.style.left=(x*28-10)+'%';wm.appendChild(s);
+  }}
+})();
+</script>
+{% endblock %}

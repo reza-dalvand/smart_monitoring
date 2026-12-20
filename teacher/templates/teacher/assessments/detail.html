@@ -17,6 +17,11 @@
             </button>
         </form>
         {% endif %}
+        {% if assessment.status == 'published' or assessment.status == 'in_progress' or assessment.status == 'completed' %}
+        <a href="{% url 'teacher:assessment_review' assessment.id %}" class="t-btn t-btn-primary">
+            <i class="bi bi-robot"></i> بررسی و تصحیح
+        </a>
+        {% endif %}
     </div>
 </div>
 

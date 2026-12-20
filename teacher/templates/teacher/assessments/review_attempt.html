@@ -1,0 +1,82 @@
+{% extends 'teacher/base_teacher.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="t-page-header">
+  <div class="t-page-title"><i class="bi bi-pencil-square"></i> {{ title }}</div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'teacher:assessment_review' assessment.id %}" class="t-btn t-btn-outline t-btn-sm"><i class="bi bi-arrow-right"></i> فهرست</a>
+    <form method="post" action="{% url 'teacher:assessment_review_grade' assessment.id attempt.id %}">
+      {% csrf_token %}
+      <button class="t-btn t-btn-primary t-btn-sm"><i class="bi bi-robot"></i> تصحیح با AI</button>
+    </form>
+  </div>
+</div>
+
+<div class="alert alert-info small">
+  نمره چهارگزینه‌ای: <strong>{{ attempt.auto_score|default:"0" }}</strong> |
+  مجموع AI تشریحی: <strong>{{ attempt.ai_score|default:"0" }}</strong> |
+  نمره نهایی: <strong>{{ attempt.final_score|default:"-" }}</strong> |
+  وضعیت: {{ attempt.get_grading_status_display }}
+</div>
+
+{% for it in items %}
+<div class="t-card mb-3">
+  <div class="t-card-header d-flex justify-content-between align-items-center">
+    <h6 class="t-card-title mb-0">سؤال {{ forloop.counter }} (بارم {{ it.max_score }})</h6>
+    <span class="t-badge">{{ it.answer.get_grading_status_display }}</span>
+  </div>
+  <div class="t-card-body">
+    <p><strong>متن سؤال:</strong> {{ it.question.text|linebreaksbr }}</p>
+    <div class="row g-3">
+      <div class="col-12 col-md-6">
+        <div class="alert alert-light border"><strong>پاسخ دانش‌آموز:</strong><br>{{ it.answer.text_answer|linebreaksbr|default:"(خالی)" }}</div>
+      </div>
+      <div class="col-12 col-md-6">
+        <div class="alert alert-light border"><strong>پاسخ استاندارد:</strong><br>{{ it.question.standard_answer|linebreaksbr }}</div>
+      </div>
+    </div>
+    <div class="table-responsive mb-2"><table class="t-table table-sm">
+      <thead><tr><th>معیار</th><th>مفهوم مورد انتظار</th><th>حداکثر نمره</th></tr></thead>
+      <tbody>{% for r in it.rubrics %}<tr><td>{{ r.title }}</td><td>{{ r.expected_concept }}</td><td>{{ r.max_score }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+
+    {% if it.answer.ai_feedback %}
+    <div class="alert alert-primary small">
+      <strong>تحلیل AI:</strong> نمره {{ it.answer.ai_score }} | اطمینان {{ it.answer.ai_confidence }}
+      <div>{{ it.answer.ai_feedback.grading_explanation }}</div>
+      {% if it.answer.ai_feedback.correct_concepts %}<div>مفاهیم صحیح: {{ it.answer.ai_feedback.correct_concepts|join:"، " }}</div>{% endif %}
+      {% if it.answer.ai_feedback.missing_concepts %}<div>مفاهیم غایب: {{ it.answer.ai_feedback.missing_concepts|join:"، " }}</div>{% endif %}
+      {% if it.answer.ai_feedback.incorrect_concepts %}<div>مفاهیم نادرست: {{ it.answer.ai_feedback.incorrect_concepts|join:"، " }}</div>{% endif %}
+    </div>
+    {% elif it.answer.last_grading_error %}
+    <div class="alert alert-warning small">خطای تصحیح: {{ it.answer.last_grading_error }}</div>
+    {% endif %}
+
+    <form method="post" action="{% url 'teacher:assessment_review_confirm' assessment.id attempt.id it.answer.id %}" class="row g-2 align-items-end">
+      {% csrf_token %}
+      <div class="col-6 col-md-3">
+        <label class="t-form-label">نمره نهایی (۰ تا {{ it.max_score }})</label>
+        <input type="number" step="0.25" min="0" max="{{ it.max_score }}" name="teacher_score" class="t-form-control"
+               value="{{ it.answer.teacher_score|default_if_none:it.answer.ai_score|default_if_none:0 }}">
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="t-form-label">توضیح معلم</label>
+        <input type="text" name="teacher_feedback" class="t-form-control" value="{{ it.answer.teacher_feedback }}">
+      </div>
+      <div class="col-12 col-md-3">
+        <button class="t-btn t-btn-success w-100"><i class="bi bi-check-lg"></i> تأیید / اصلاح نمره</button>
+      </div>
+    </form>
+
+    {% if it.logs %}
+    <div class="mt-2 small text-muted">
+      <strong>تاریخچه نمره:</strong>
+      {% for l in it.logs %}<div>{{ l.get_source_display }}: {{ l.old_score|default:"-" }} → {{ l.new_score }} ({{ l.created_at|date:"Y/m/d H:i" }})</div>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% empty %}
+<div class="t-card"><div class="t-card-body text-center text-muted py-4">این تلاش سؤال تشریحی ندارد.</div></div>
+{% endfor %}
+{% endblock %}

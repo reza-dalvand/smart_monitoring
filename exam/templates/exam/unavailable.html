@@ -1,0 +1,9 @@
+{% extends 'exam/base_exam.html' %}
+{% block title %}آزمون در دسترس نیست{% endblock %}
+{% block content %}
+<div class="card shadow-sm text-center"><div class="card-body py-5">
+  <i class="bi bi-exclamation-triangle-fill text-warning" style="font-size:3rem;"></i>
+  <h4 class="mt-3">آزمون در دسترس نیست</h4>
+  <p class="text-muted">{{ reason }}</p>
+</div></div>
+{% endblock %}

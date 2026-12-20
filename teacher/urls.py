@@ -1,6 +1,8 @@
 from django.urls import path
 from . import views
 from . import exam_builder
+from . import exam_review
+
 
 app_name = 'teacher'
 
@@ -72,6 +74,14 @@ urlpatterns = [
     path('assessments/<int:assessment_id>/builder/update-questions/', exam_builder.builder_update_questions, name='assessment_builder_update_questions'),
     path('assessments/<int:assessment_id>/builder/remove-question/<int:aq_id>/', exam_builder.builder_remove_question, name='assessment_builder_remove_question'),
     path('assessments/<int:assessment_id>/builder/publish/', exam_builder.builder_publish, name='assessment_builder_publish'),
+
+
+     # AI Grading Review (مرحله ۵)
+    path('assessments/<int:assessment_id>/review/', exam_review.review_list, name='assessment_review'),
+    path('assessments/<int:assessment_id>/review/<int:attempt_id>/', exam_review.review_attempt, name='assessment_review_attempt'),
+    path('assessments/<int:assessment_id>/review/<int:attempt_id>/grade/', exam_review.review_grade_attempt, name='assessment_review_grade'),
+    path('assessments/<int:assessment_id>/review/<int:attempt_id>/confirm/<int:answer_id>/', exam_review.review_confirm, name='assessment_review_confirm'),
+    path('assessments/<int:assessment_id>/review-grade-all/', exam_review.review_grade_all, name='assessment_review_grade_all'),
 
     # Homework
     path('homework/', views.teacher_homework, name='homework'),

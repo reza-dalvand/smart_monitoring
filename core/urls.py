@@ -15,6 +15,7 @@ urlpatterns = [
     path('province/', include('province.urls', namespace='province')),
     path('district/', include('district.urls', namespace='district')),
     path('question-bank/', include('question_bank.urls', namespace='question_bank')),
+    path('exam/', include('exam.urls', namespace='exam')),
 ]
 
 if settings.DEBUG:

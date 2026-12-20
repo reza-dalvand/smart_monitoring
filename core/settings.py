@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     'province.apps.ProvinceConfig',
     'district.apps.DistrictConfig',
     'question_bank.apps.QuestionBankConfig',
+    'exam.apps.ExamConfig',
 
     # پکیج‌های جانبی
     'django_bootstrap5',
@@ -186,4 +187,5 @@ AI_ESSAY_GRADING = {
     'RETRY_DELAY': 2,
     'CONFIDENCE_REVIEW_THRESHOLD': 0.7,
     'MAX_GRADING_ATTEMPTS': 3,
+    'AUTO_GRADE_ON_SUBMIT': True,
 }

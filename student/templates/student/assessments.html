@@ -2,7 +2,9 @@
 {% block title %}ارزیابی‌های من{% endblock %}
 {% block content %}
 <div class="s-page-title"><i class="bi bi-clipboard-check-fill"></i> ارزیابی‌های من</div>
-
+<a href="{% url 'exam:my_exams' %}" class="btn btn-primary btn-sm">
+  <i class="bi bi-clipboard-check"></i> آزمون‌های جدید (هوشمند)
+</a>
 {% if active %}
 <div class="s-card mb-3">
     <div class="s-card-header"><h6 class="s-card-title"><i class="bi bi-play-circle"></i> آزمون‌های فعال</h6></div>
