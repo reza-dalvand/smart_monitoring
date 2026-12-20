@@ -21,6 +21,9 @@
         <a href="{% url 'teacher:assessment_review' assessment.id %}" class="t-btn t-btn-primary">
             <i class="bi bi-robot"></i> بررسی و تصحیح
         </a>
+        <a href="{% url 'teacher:assessment_results' assessment.id %}" class="t-btn t-btn-success">
+            <i class="bi bi-bar-chart-fill"></i> نتایج
+        </a>
         {% endif %}
     </div>
 </div>

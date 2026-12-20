@@ -1,0 +1,77 @@
+{% extends 'teacher/base_teacher.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="t-page-header">
+  <div class="t-page-title"><i class="bi bi-person-lines-fill"></i> {{ title }}</div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'teacher:assessment_results' assessment.id %}" class="t-btn t-btn-outline t-btn-sm"><i class="bi bi-arrow-right"></i> نتایج</a>
+    <a href="{% url 'teacher:assessment_review_attempt' assessment.id attempt.id %}" class="t-btn t-btn-primary t-btn-sm"><i class="bi bi-robot"></i> تصحیح تشریحی</a>
+  </div>
+</div>
+
+<div class="t-card mb-3"><div class="t-card-body">
+  <div class="row g-3 small">
+    <div class="col-6 col-md-3"><span class="text-muted d-block">کلاس</span><strong>{{ attempt.class_name|default:"-" }}</strong></div>
+    <div class="col-6 col-md-3"><span class="text-muted d-block">زمان شروع</span><strong>{{ attempt.started_at|date:"Y/m/d H:i" }}</strong></div>
+    <div class="col-6 col-md-3"><span class="text-muted d-block">زمان ارسال</span><strong>{{ attempt.submitted_at|date:"Y/m/d H:i"|default:"-" }}</strong></div>
+    <div class="col-6 col-md-3"><span class="text-muted d-block">وضعیت</span><strong>{{ attempt.get_status_display }}{% if attempt.flagged %} <span class="t-badge danger">علامت‌گذاری</span>{% endif %}</strong></div>
+    <div class="col-6 col-md-3"><span class="text-muted d-block">نمره چهارگزینه‌ای</span><strong>{{ attempt.auto_score|default:"-" }}</strong></div>
+    <div class="col-6 col-md-3"><span class="text-muted d-block">نمره تشریحی</span><strong>{{ attempt.ai_score|default:"-" }}</strong></div>
+    <div class="col-6 col-md-3"><span class="text-muted d-block">نمره کل</span><strong>{{ attempt.final_score|default:"-" }}</strong></div>
+    <div class="col-6 col-md-3"><span class="text-muted d-block">تعداد خروج</span><strong>{{ attempt.exit_count }} ({{ attempt.total_exit_seconds|floatformat:0 }} ثانیه)</strong></div>
+  </div>
+</div></div>
+
+<div class="t-card mb-3">
+  <div class="t-card-header"><h6 class="t-card-title mb-0"><i class="bi bi-journal-text"></i> یادداشت معلم</h6></div>
+  <div class="t-card-body">
+    <form method="post" action="{% url 'teacher:result_note' assessment.id attempt.id %}">
+      {% csrf_token %}
+      <textarea name="teacher_note" class="t-form-control" rows="3" placeholder="یادداشت درباره این دانش‌آموز…">{{ attempt.teacher_note }}</textarea>
+      <button class="t-btn t-btn-primary t-btn-sm mt-2"><i class="bi bi-check-lg"></i> ذخیره یادداشت</button>
+    </form>
+  </div>
+</div>
+
+<div class="t-card mb-3">
+  <div class="t-card-header"><h6 class="t-card-title mb-0"><i class="bi bi-eye"></i> گزارش نظارتی (خروج از صفحه)</h6></div>
+  <div class="t-card-body">
+    {% if events %}
+    <div class="table-responsive"><table class="t-table table-sm">
+      <thead><tr><th>نوع</th><th>زمان دریافت</th><th>مدت خروج(ثانیه)</th></tr></thead>
+      <tbody>{% for e in events %}<tr><td>{{ e.get_event_type_display }}</td><td class="small">{{ e.received_at|date:"H:i:s" }}</td><td>{{ e.duration_seconds|floatformat:1|default:"-" }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<div class="text-muted small">رویداد خروجی ثبت نشده است.</div>{% endif %}
+  </div>
+</div>
+
+<div class="t-card">
+  <div class="t-card-header"><h6 class="t-card-title mb-0"><i class="bi bi-list-ol"></i> پاسخ‌ها</h6></div>
+  <div class="t-card-body">
+    {% for ans in answers %}
+    <div class="border-bottom pb-3 mb-3">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <strong>سؤال {{ forloop.counter }}: {{ ans.assessment_question.text|truncatechars:70 }}</strong>
+        <span>
+          {% if ans.is_correct is True %}<span class="t-badge success">صحیح</span>
+          {% elif ans.is_correct is False %}<span class="t-badge danger">غلط</span>
+          {% else %}<span class="t-badge">تشریحی</span>{% endif %}
+          <span class="t-badge info">نمره: {{ ans.final_score|default:"-" }}</span>
+        </span>
+      </div>
+      <div class="small mt-2">
+        <div><strong>پاسخ دانش‌آموز:</strong>
+          {% if ans.assessment_question.question_type == 'mcq' %}
+            {% if ans.selected_option %}{{ ans.selected_option.text }}{% elif ans.selected_choice %}گزینه {{ ans.selected_choice }}{% else %}بدون پاسخ{% endif %}
+          {% else %}{{ ans.text_answer|default:"(خالی)"|linebreaksbr }}{% endif %}
+        </div>
+        {% if ans.assessment_question.question_type == 'essay' %}
+        <div><strong>پاسخ استاندارد:</strong> {{ ans.assessment_question.bank_question.standard_answer|linebreaksbr }}</div>
+        {% if ans.ai_feedback %}<div class="text-muted">AI: {{ ans.ai_feedback.grading_explanation }} (اطمینان {{ ans.ai_confidence }})</div>{% endif %}
+        {% endif %}
+      </div>
+    </div>
+    {% empty %}<div class="text-muted">پاسخی ثبت نشده است.</div>{% endfor %}
+  </div>
+</div>
+{% endblock %}

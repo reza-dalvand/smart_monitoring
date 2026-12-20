@@ -1,0 +1,95 @@
+{% extends 'teacher/base_teacher.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="t-page-header">
+  <div class="t-page-title"><i class="bi bi-bar-chart-fill"></i> {{ title }}</div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'teacher:assessment_detail' assessment.id %}" class="t-btn t-btn-outline t-btn-sm"><i class="bi bi-arrow-right"></i> صفحه آزمون</a>
+    <a href="{% url 'teacher:assessment_review' assessment.id %}" class="t-btn t-btn-outline t-btn-sm"><i class="bi bi-robot"></i> بررسی تصحیح</a>
+    <a href="{% url 'teacher:results_export_excel' assessment.id %}" class="t-btn t-btn-success t-btn-sm"><i class="bi bi-file-earmark-excel"></i> خروجی Excel</a>
+  </div>
+</div>
+
+<div class="t-kpi-grid mb-3">
+  <div class="t-kpi"><div class="t-kpi-label">شرکت‌کنندگان</div><div class="t-kpi-value">{{ stats.participants }}</div></div>
+  <div class="t-kpi"><div class="t-kpi-label">میانگین نمره</div><div class="t-kpi-value">{{ stats.avg }}</div></div>
+  <div class="t-kpi"><div class="t-kpi-label">بالاترین نمره</div><div class="t-kpi-value">{{ stats.max }}</div></div>
+  <div class="t-kpi"><div class="t-kpi-label">پایین‌ترین نمره</div><div class="t-kpi-value">{{ stats.min }}</div></div>
+  <div class="t-kpi"><div class="t-kpi-label">مجموع خروج‌ها</div><div class="t-kpi-value">{{ stats.total_exits }}</div></div>
+</div>
+
+<div class="t-card mb-3">
+  <div class="t-card-header"><h6 class="t-card-title mb-0"><i class="bi bi-people"></i> شرکت‌کنندگان</h6></div>
+  <div class="t-card-body">
+    {% if rows %}
+    <div class="table-responsive"><table class="t-table align-middle">
+      <thead><tr><th>نام و نام خانوادگی</th><th>کلاس</th><th>زمان شروع</th><th>زمان ارسال</th><th>پاسخ‌ها</th><th>چهارگزینه‌ای</th><th>تشریحی</th><th>نمره کل</th><th>خروج</th><th>وضعیت تصحیح</th><th></th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.attempt.full_name }}{% if r.attempt.flagged %} <span class="t-badge danger" title="علامت‌گذاری نظارتی">⚑</span>{% endif %}</td>
+          <td>{{ r.attempt.class_name|default:"-" }}</td>
+          <td class="small">{{ r.attempt.started_at|date:"m/d H:i" }}</td>
+          <td class="small">{{ r.attempt.submitted_at|date:"m/d H:i"|default:"-" }}</td>
+          <td>{{ r.answered }}</td>
+          <td>{{ r.mcq|default:"-" }}</td>
+          <td>{{ r.essay|default:"-" }}</td>
+          <td><strong>{{ r.attempt.final_score|default:"-" }}</strong></td>
+          <td>{{ r.attempt.exit_count }}</td>
+          <td><span class="t-badge">{{ r.attempt.get_grading_status_display }}</span></td>
+          <td><a href="{% url 'teacher:result_detail' assessment.id r.attempt.id %}" class="t-btn t-btn-outline t-btn-sm">جزئیات</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+      {% include "teacher/components/empty_state.html" with icon="bi-inbox" title="شرکت‌کننده‌ای نیست" message="هنوز کسی در این آزمون شرکت نکرده است." %}
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-7">
+    <div class="t-card">
+      <div class="t-card-header"><h6 class="t-card-title mb-0"><i class="bi bi-list-check"></i> درصد پاسخ درست هر سؤال</h6></div>
+      <div class="t-card-body">
+        <div class="table-responsive"><table class="t-table table-sm align-middle">
+          <thead><tr><th>سؤال</th><th>نوع</th><th>پاسخ‌ها</th><th>درست</th><th>درصد درست</th></tr></thead>
+          <tbody>
+            {% for q in questions %}
+            <tr>
+              <td>{{ q.aq.text|truncatechars:45 }}</td>
+              <td>{% if q.aq.question_type == 'mcq' %}<span class="t-badge info">چهارگزینه‌ای</span>{% else %}<span class="t-badge">تشریحی</span>{% endif %}</td>
+              <td>{{ q.total }}</td>
+              <td>{{ q.correct }}</td>
+              <td>{% if q.rate is not None %}
+                  <div class="progress" style="min-width:90px"><div class="progress-bar {% if q.rate >= 60 %}bg-success{% elif q.rate >= 30 %}bg-warning{% else %}bg-danger{% endif %}" style="width:{{ q.rate }}%">{{ q.rate }}٪</div></div>
+                  {% else %}-{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-5">
+    <div class="t-card mb-3">
+      <div class="t-card-header"><h6 class="t-card-title mb-0"><i class="bi bi-fire"></i> دشوارترین سؤالات</h6></div>
+      <div class="t-card-body">
+        {% if hard %}<ol class="mb-0 small">
+          {% for q in hard %}<li>{{ q.aq.text|truncatechars:60 }} <span class="text-muted">({{ q.rate }}٪ درست)</span></li>{% endfor %}
+        </ol>{% else %}<div class="text-muted small">داده کافی وجود ندارد.</div>{% endif %}
+      </div>
+    </div>
+    <div class="t-card">
+      <div class="t-card-header"><h6 class="t-card-title mb-0"><i class="bi bi-diagram-3"></i> عملکرد هر پودمان</h6></div>
+      <div class="t-card-body">
+        {% if modules %}{% for m in modules %}
+        <div class="mb-2"><div class="small d-flex justify-content-between"><span>{{ m.title }}</span><span>{{ m.rate }}٪</span></div>
+        <div class="progress"><div class="progress-bar bg-primary" style="width:{{ m.rate }}%"></div></div></div>
+        {% endfor %}{% else %}<div class="text-muted small">این آزمون سؤال بانکی ندارد.</div>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

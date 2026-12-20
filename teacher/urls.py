@@ -2,7 +2,7 @@ from django.urls import path
 from . import views
 from . import exam_builder
 from . import exam_review
-
+from . import exam_results
 
 app_name = 'teacher'
 
@@ -83,6 +83,11 @@ urlpatterns = [
     path('assessments/<int:assessment_id>/review/<int:attempt_id>/confirm/<int:answer_id>/', exam_review.review_confirm, name='assessment_review_confirm'),
     path('assessments/<int:assessment_id>/review-grade-all/', exam_review.review_grade_all, name='assessment_review_grade_all'),
 
+     # Results Panel (مرحله ۶)
+    path('assessments/<int:assessment_id>/results/', exam_results.results, name='assessment_results'),
+    path('assessments/<int:assessment_id>/results/<int:attempt_id>/', exam_results.result_detail, name='result_detail'),
+    path('assessments/<int:assessment_id>/results/<int:attempt_id>/note/', exam_results.result_note, name='result_note'),
+    path('assessments/<int:assessment_id>/results/excel/', exam_results.results_export_excel, name='results_export_excel'),
     # Homework
     path('homework/', views.teacher_homework, name='homework'),
     path('homework/create/', views.teacher_homework_create, name='homework_create'),
