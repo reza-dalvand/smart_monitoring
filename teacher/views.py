@@ -576,43 +576,6 @@ def teacher_assessments(request):
     return render(request, 'teacher/assessments/list.html', context)
 
 
-@teacher_scope_required
-@teacher_permission_required(TeacherPermission.ASSESSMENT_CREATE)
-def teacher_assessment_create(request):
-    scope = request.teacher_scope
-    classrooms = scope.filter_classes()
-    questions = scope.filter_questions().filter(is_approved=True)
-
-    if request.method == 'POST':
-        title = request.POST.get('title', '')
-        classroom_id = request.POST.get('classroom')
-        topic = request.POST.get('topic', '')
-        duration = int(request.POST.get('duration', 30))
-
-        try:
-            classroom = scope.get_class_or_404(classroom_id)
-            assessment = Assessment.objects.create(
-                title=title,
-                teacher=request.user,
-                classroom=classroom,
-                topic=topic,
-                duration_minutes=duration,
-            )
-            messages.success(request, 'ارزیابی ایجاد شد.')
-            return redirect(
-                'teacher:assessment_detail',
-                assessment_id=assessment.id,
-            )
-        except Exception as e:
-            messages.error(request, f'خطا: {e}')
-
-    context = {
-        'title': 'ایجاد ارزیابی',
-        'classrooms': classrooms,
-        'questions': questions,
-    }
-    return render(request, 'teacher/assessments/create.html', context)
-
 
 @teacher_scope_required
 def teacher_assessment_detail(request, assessment_id):
@@ -620,7 +583,7 @@ def teacher_assessment_detail(request, assessment_id):
     assessment = scope.get_assessment_or_404(assessment_id)
 
     questions = assessment.questions.select_related(
-        'question'
+        'bank_question', 'question'
     ).order_by('order')
 
     context = {
@@ -630,33 +593,6 @@ def teacher_assessment_detail(request, assessment_id):
     }
     return render(request, 'teacher/assessments/detail.html', context)
 
-
-@teacher_scope_required
-@teacher_permission_required(TeacherPermission.ASSESSMENT_PUBLISH)
-def teacher_assessment_publish(request, assessment_id):
-    scope = request.teacher_scope
-    assessment = scope.get_assessment_or_404(assessment_id)
-
-    if request.method == 'POST':
-        if assessment.status != AssessmentStatus.DRAFT:
-            messages.error(request, 'فقط پیش‌نویس قابل انتشار است.')
-        else:
-            assessment.status = AssessmentStatus.PUBLISHED
-            assessment.start_time = timezone.now()
-            assessment.save()
-
-            TeacherAuditService.log(
-                request,
-                action='assessment_publish',
-                object_type='Assessment',
-                object_id=assessment_id,
-                classroom=assessment.classroom,
-            )
-            messages.success(request, 'ارزیابی منتشر شد.')
-
-    return redirect(
-        'teacher:assessment_detail', assessment_id=assessment_id
-    )
 
 
 # ══════════════════════════════════════════════════════════

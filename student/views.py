@@ -15,7 +15,6 @@ from dashboard.models import (
 from .decorators import student_required
 from .services import (
     StudentDashboardService,
-    StudentAssessmentService,
     StudentHomeworkService,
     StudentRequestService,
     StudentStatusService,
@@ -224,10 +223,6 @@ def student_session_detail(request, session_id):
         session=session, is_approved=True
     )
 
-    # ارزیابی‌ها
-    from teacher.models import Assessment
-    assessments = scope.filter_assessments().filter(session=session)
-
     # تکالیف
     from teacher.models import Homework
     homeworks = scope.filter_homeworks().filter(session=session)
@@ -247,7 +242,6 @@ def student_session_detail(request, session_id):
         'virtual_info': virtual_info,
         'extension': extension,
         'questions': questions,
-        'assessments': assessments,
         'homeworks': homeworks,
         'attendance_status': attendance_status,
     }
@@ -345,149 +339,6 @@ def student_questions(request):
         'face_enrolled': face_data['is_enrolled'],
     }
     return render(request, 'student/questions.html', context)
-
-# ══════════════════════════════════════════════════════════
-#  Assessments
-# ══════════════════════════════════════════════════════════
-
-@student_required
-def student_assessments(request):
-    """ارزیابی‌های من"""
-    scope = request.student_scope
-    from teacher.models import Assessment
-
-    assessments = scope.filter_assessments().select_related(
-        'classroom', 'teacher'
-    ).order_by('-created_at')
-
-    # دسته‌بندی
-    active = []
-    completed = []
-    upcoming = []
-
-    from teacher.models import StudentAssessmentResponse
-    for a in assessments:
-        has_response = StudentAssessmentResponse.objects.filter(
-            assessment=a, student=scope.student
-        ).exists()
-        if a.status in ('published', 'in_progress') and not has_response:
-            active.append(a)
-        elif has_response:
-            completed.append(a)
-        else:
-            upcoming.append(a)
-
-    context = {
-        'title': 'ارزیابی‌های من',
-        'active': active,
-        'completed': completed,
-        'upcoming': upcoming,
-    }
-    return render(request, 'student/assessments.html', context)
-
-
-@student_required
-def student_assessment_detail(request, assessment_id):
-    """جزئیات ارزیابی"""
-    scope = request.student_scope
-    assessment = scope.get_assessment_or_404(assessment_id)
-
-    questions_count = assessment.questions.count()
-
-    # بررسی اینکه آیا دانش‌آموز قبلاً پاسخ داده
-    from teacher.models import StudentAssessmentResponse
-    has_responded = StudentAssessmentResponse.objects.filter(
-        assessment=assessment,
-        student=scope.student,
-    ).exists()
-
-    context = {
-        'title': assessment.title,
-        'assessment': assessment,
-        'questions_count': questions_count,
-        'has_responded': has_responded,
-    }
-    return render(request, 'student/assessment_detail.html', context)
-
-
-@student_required
-def student_assessment_take(request, assessment_id):
-    """شروع و پاسخ به ارزیابی"""
-    scope = request.student_scope
-    assessment = scope.get_assessment_or_404(assessment_id)
-
-    if assessment.status not in ('published', 'in_progress'):
-        messages.error(request, 'این آزمون در حال حاضر فعال نیست.')
-        return redirect('student:assessments')
-
-    from teacher.models import StudentAssessmentResponse, AssessmentQuestion
-    has_responded = StudentAssessmentResponse.objects.filter(
-        assessment=assessment,
-        student=scope.student,
-    ).exists()
-    if has_responded:
-        messages.warning(request, 'شما قبلاً در این آزمون شرکت کرده‌اید.')
-        return redirect('student:assessment_result', assessment_id=assessment_id)
-
-    questions = assessment.questions.select_related(
-        'question'
-    ).order_by('order')
-
-    if request.method == 'POST':
-        correct_count = 0
-        for aq in questions:
-            selected = request.POST.get(f'question_{aq.question_id}')
-            if selected in ('a', 'b', 'c', 'd'):
-                is_correct = selected == aq.question.correct_answer
-                if is_correct:
-                    correct_count += 1
-                StudentAssessmentResponse.objects.create(
-                    assessment=assessment,
-                    student=scope.student,
-                    question=aq.question,
-                    selected_choice=selected,
-                    is_correct=is_correct,
-                    score=aq.score if is_correct else 0,
-                )
-
-        messages.success(request, 'پاسخ‌های شما ثبت شد.')
-        return redirect('student:assessment_result', assessment_id=assessment_id)
-
-    context = {
-        'title': f'آزمون: {assessment.title}',
-        'assessment': assessment,
-        'questions': questions,
-    }
-    return render(request, 'student/assessment_take.html', context)
-
-
-@student_required
-def student_assessment_result(request, assessment_id):
-    """نتیجه ارزیابی"""
-    scope = request.student_scope
-    assessment = scope.get_assessment_or_404(assessment_id)
-
-    service = StudentAssessmentService(scope)
-    result = service.get_assessment_result(assessment, scope.student)
-
-    if result['answered'] == 0:
-        messages.warning(request, 'شما هنوز در این آزمون شرکت نکرده‌اید.')
-        return redirect('student:assessments')
-
-    # بازخورد مرتبط
-    from teacher.models import TeacherFeedback
-    feedback = TeacherFeedback.objects.filter(
-        student=scope.student,
-        related_assessment=assessment,
-    ).first()
-
-    context = {
-        'title': f'نتیجه: {assessment.title}',
-        'assessment': assessment,
-        'result': result,
-        'feedback': feedback,
-    }
-    return render(request, 'student/assessment_result.html', context)
 
 
 # ══════════════════════════════════════════════════════════

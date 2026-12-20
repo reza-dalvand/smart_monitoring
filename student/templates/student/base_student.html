@@ -243,6 +243,9 @@
         <a href="{% url 'student:classes' %}" class="s-sidebar-item {% if 'class' in request.resolver_match.url_name %}active{% endif %}">
             <i class="bi bi-journal-bookmark-fill"></i> کلاس‌های من
         </a>
+        <a href="{% url 'exam:my_exams' %}" class="s-sidebar-item {% if request.resolver_match.namespace == 'exam' %}active{% endif %}">
+            <i class="bi bi-clipboard-check-fill"></i> آزمون‌های من
+        </a>
         <a href="{% url 'student:sessions' %}" class="s-sidebar-item {% if 'session' in request.resolver_match.url_name %}active{% endif %}">
             <i class="bi bi-calendar-event-fill"></i> جلسات
         </a>

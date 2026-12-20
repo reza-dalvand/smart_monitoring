@@ -26,12 +26,6 @@ urlpatterns = [
     path('questions/<int:request_id>/question/<int:question_id>/submit/', views.student_submit_answer, name='student_submit_answer'),
     path('questions/<int:request_id>/result/', views.student_question_result, name='student_question_result'),
 
-    # Assessments
-    path('assessments/', views.student_assessments, name='assessments'),
-    path('assessments/<int:assessment_id>/', views.student_assessment_detail, name='assessment_detail'),
-    path('assessments/<int:assessment_id>/take/', views.student_assessment_take, name='assessment_take'),
-    path('assessments/<int:assessment_id>/result/', views.student_assessment_result, name='assessment_result'),
-
     # Homework
     path('homeworks/', views.student_homeworks, name='homeworks'),
     path('homeworks/<int:homework_id>/', views.student_homework_detail, name='homework_detail'),

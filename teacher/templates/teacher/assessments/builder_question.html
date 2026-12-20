@@ -15,9 +15,43 @@
 {% endif %}
 <form method="post" enctype="multipart/form-data" id="questionForm" novalidate>
   {% csrf_token %}
-  <input type="hidden" name="question_type" value="{{ qtype }}">
-  <input type="hidden" name="visibility" value="private">
-  {% include "question_bank/_question_fields.html" %}
+  {{ form.question_type }}
+  {% if form.non_field_errors %}
+  <div class="alert alert-danger">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>
+  {% endif %}
+  <div class="card shadow-sm mb-3">
+    <div class="card-header bg-white">اطلاعات سؤال</div>
+    <div class="card-body">
+      {% bootstrap_field form.text %}
+      {% bootstrap_field form.image %}
+      {% bootstrap_field form.suggested_score %}
+      {% if qtype == 'essay' %}{% bootstrap_field form.standard_answer %}{% endif %}
+      {% bootstrap_field form.explanation %}
+    </div>
+  </div>
+  {% if qtype == 'mcq' %}
+  <div class="card shadow-sm mb-3" id="mcqSection">
+    <div class="card-header bg-white">گزینه‌ها (دقیقاً یک گزینه صحیح را علامت بزنید)</div>
+    <div class="card-body">
+      {{ option_formset.management_form }}
+      {% if option_formset.non_form_errors %}
+      <div class="alert alert-danger">{% for e in option_formset.non_form_errors %}<div>{{ e }}</div>{% endfor %}</div>
+      {% endif %}
+      {% for of in option_formset %}
+      <div class="row g-2 align-items-center mb-2">
+        {{ of.id }}{{ of.order }}
+        <div class="col-12 col-md-8">{% bootstrap_field of.text show_label=False %}</div>
+        <div class="col-12 col-md-4">
+          <div class="form-check">{{ of.is_correct }}
+            <label class="form-check-label" for="{{ of.is_correct.id_for_label }}">گزینه صحیح</label>
+          </div>
+        </div>
+        {% if of.text.errors %}<div class="col-12 text-danger small">{{ of.text.errors }}</div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
   <div class="d-flex gap-2">
     <button type="submit" class="t-btn t-btn-primary"><i class="bi bi-check-lg"></i> ساخت و افزودن به آزمون</button>
     <a href="{% url 'teacher:assessment_builder' assessment.id %}" class="t-btn t-btn-outline">انصراف</a>

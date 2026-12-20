@@ -109,6 +109,10 @@
             <div class="menu-item-icon"><i class="bi bi-journal-bookmark-fill"></i></div>
             <span class="menu-item-text">کلاس‌های من</span>
         </a>
+        <a href="{% url 'exam:my_exams' %}" class="menu-item {% if request.resolver_match.namespace == 'exam' %}active{% endif %}">
+            <div class="menu-item-icon"><i class="bi bi-clipboard-check-fill"></i></div>
+            <span class="menu-item-text">آزمون‌های من</span>
+        </a>
         <a href="{% url 'student:attendance' %}" class="menu-item {% if 'attendance' in request.resolver_match.url_name %}active{% endif %}">
             <div class="menu-item-icon"><i class="bi bi-person-check-fill"></i></div>
             <span class="menu-item-text">حضور و غیاب</span>

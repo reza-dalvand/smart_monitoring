@@ -1,4 +1,5 @@
 {% extends 'teacher/base_teacher.html' %}
+{% load jalali %}
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
 <div class="t-page-header">
@@ -24,8 +25,8 @@
 <div class="t-card mb-3">
   <div class="t-card-body">
     <div class="row g-3 small">
-      <div class="col-6 col-md-3"><span class="text-muted d-block">کلاس</span><strong>{{ assessment.classroom.name }}</strong></div>
-      <div class="col-6 col-md-3"><span class="text-muted d-block">کتاب / پودمان</span><strong>{{ assessment.book.title|default:"—" }}{% if assessment.module %} / {{ assessment.module.title }}{% endif %}</strong></div>
+      <div class="col-6 col-md-3"><span class="text-muted d-block">شروع (شمسی)</span><strong>{{ assessment.start_time|jalali|default:"—" }}</strong></div>
+      <div class="col-6 col-md-3"><span class="text-muted d-block">پایان (شمسی)</span><strong>{{ assessment.end_time|jalali|default:"—" }}</strong></div>
       <div class="col-6 col-md-2"><span class="text-muted d-block">مدت</span><strong>{{ assessment.duration_minutes }} دقیقه</strong></div>
       <div class="col-6 col-md-2"><span class="text-muted d-block">دفعات مجاز</span><strong>{{ assessment.max_attempts }}</strong></div>
       <div class="col-6 col-md-2"><span class="text-muted d-block">نظارت</span><strong>{% if assessment.monitoring_enabled %}فعال{% else %}غیرفعال{% endif %}</strong></div>
@@ -76,9 +77,6 @@
   <div class="t-card-body">
     <form method="get" class="row g-2 mb-3">
       <div class="col-12 col-md-4"><input type="text" name="q" value="{{ filter_form.q.value|default:'' }}" class="form-control" placeholder="جست‌وجو…"></div>
-      <div class="col-6 col-md-2">{{ filter_form.grade }}</div>
-      <div class="col-6 col-md-2">{{ filter_form.book }}</div>
-      <div class="col-6 col-md-2">{{ filter_form.module }}</div>
       <div class="col-6 col-md-2">{{ filter_form.question_type }}</div>
       <div class="col-12 col-md-2"><button class="btn btn-outline-primary btn-sm w-100" type="submit"><i class="bi bi-search"></i> فیلتر</button></div>
     </form>
@@ -87,14 +85,13 @@
       {% csrf_token %}
       <div class="table-responsive">
         <table class="t-table align-middle">
-          <thead><tr><th style="width:40px"></th><th>متن سؤال</th><th>نوع</th><th>کتاب / پودمان</th><th>بارم</th></tr></thead>
-          <tbody>
+          <thead><tr><th style="width:40px"></th><th>متن سؤال</th><th>نوع</th><th>بارم</th></tr></thead>
+            <tbody>
             {% for q in bank_questions %}
             <tr>
               <td><input type="checkbox" name="bank_questions" value="{{ q.id }}" class="form-check-input"></td>
               <td>{{ q.text|truncatechars:90 }}</td>
               <td>{% if q.is_mcq %}<span class="t-badge info">چهارگزینه‌ای</span>{% else %}<span class="t-badge">تشریحی</span>{% endif %}</td>
-              <td class="small">{{ q.module.book.title }} / {{ q.module.title }}</td>
               <td>{{ q.suggested_score }}</td>
             </tr>
             {% endfor %}

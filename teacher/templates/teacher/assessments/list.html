@@ -1,17 +1,13 @@
 {% extends 'teacher/base_teacher.html' %}
+{% load jalali %}
 {% block title %}{{ title }}{% endblock %}
 
 {% block content %}
 <div class="t-page-header">
-    <div class="t-page-title"><i class="bi bi-clipboard-check-fill"></i> ارزیابی‌ها</div>
-    <div class="d-flex gap-2">
-        <a href="{% url 'teacher:assessment_builder_new' %}" class="t-btn t-btn-primary t-btn-sm">
-            <i class="bi bi-stars"></i> آزمون هوشمند جدید
-        </a>
-        <a href="{% url 'teacher:assessment_create' %}" class="t-btn t-btn-outline t-btn-sm">
-            <i class="bi bi-plus-circle"></i> ایجاد ارزیابی (کلاسیک)
-        </a>
-    </div>
+    <div class="t-page-title"><i class="bi bi-clipboard-check-fill"></i> آزمون‌ها</div>
+    <a href="{% url 'teacher:assessment_builder_new' %}" class="t-btn t-btn-primary t-btn-sm">
+        <i class="bi bi-stars"></i> آزمون هوشمند جدید
+    </a>
 </div>
 
 <div class="t-card">
@@ -22,8 +18,8 @@
                 <thead>
                     <tr>
                         <th>عنوان</th>
-                        <th>کلاس</th>
-                        <th>موضوع</th>
+                        <th>زمان شروع</th>
+                        <th>زمان پایان</th>
                         <th>وضعیت</th>
                         <th>مدت</th>
                         <th>عملیات</th>
@@ -33,8 +29,8 @@
                     {% for assessment in assessments %}
                     <tr>
                         <td><strong>{{ assessment.title }}</strong></td>
-                        <td>{{ assessment.classroom.name }}</td>
-                        <td>{{ assessment.topic|default:"-" }}</td>
+                        <td class="small">{{ assessment.start_time|jalali|default:"—" }}</td>
+                        <td class="small">{{ assessment.end_time|jalali|default:"—" }}</td>
                         <td>
                             {% if assessment.status == 'draft' %}
                                 {% include "teacher/components/status_badge.html" with status="draft" display="پیش‌نویس" %}
@@ -65,7 +61,7 @@
             </table>
         </div>
         {% else %}
-            {% include "teacher/components/empty_state.html" with icon="bi-clipboard-x" title="ارزیابی‌ای ایجاد نشده" message="برای سنجش عملکرد دانش‌آموزان، اولین ارزیابی خود را بسازید." cta_text="ایجاد ارزیابی" cta_url="/teacher/assessments/create/" %}
+            {% include "teacher/components/empty_state.html" with icon="bi-clipboard-x" title="آزمونی ایجاد نشده" message="اولین آزمون مهمان خود را بسازید و لینک آن را در اختیار شرکت‌کنندگان قرار دهید." cta_text="آزمون هوشمند جدید" cta_url="/teacher/assessments/builder/new/" %}
         {% endif %}
     </div>
 </div>

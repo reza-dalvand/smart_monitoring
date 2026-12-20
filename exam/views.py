@@ -12,7 +12,7 @@ from django.views.decorators.http import require_POST
 from django.conf import settings
 from teacher.ai_grading import trigger_grading_async
 from teacher.constants import AssessmentStatus
-from teacher.models import Assessment, AssessmentAttempt
+from teacher.models import AssessmentAttempt
 from . import services
 from .forms import GuestIdentityForm
 
@@ -171,14 +171,16 @@ def submitted(request, token):
 
 @login_required
 def my_exams(request):
+    """آزمون‌های مهمانی که دانش‌آموز با لینک عمومی در آن‌ها شرکت کرده است."""
     if getattr(request.user, 'role', None) != 'student':
         messages.error(request, 'این بخش مخصوص دانش‌آموزان است.')
         return redirect('dashboard:home')
-    now = timezone.now()
-    qs = (Assessment.objects.filter(
-            classroom__students=request.user,
-            status__in=[AssessmentStatus.PUBLISHED, AssessmentStatus.IN_PROGRESS])
-          .filter(models.Q(start_time__isnull=True) | models.Q(start_time__lte=now),
-                  models.Q(end_time__isnull=True) | models.Q(end_time__gte=now))
-          .select_related('classroom', 'book').order_by('-created_at'))
-    return render(request, 'exam/my_exams.html', {'assessments': qs})
+    attempts = (AssessmentAttempt.objects.filter(student=request.user)
+                .select_related('assessment').order_by('-started_at'))
+    items, seen = [], set()
+    for att in attempts:
+        if att.assessment_id in seen:
+            continue
+        seen.add(att.assessment_id)
+        items.append({'assessment': att.assessment, 'attempt': att})
+    return render(request, 'exam/my_exams.html', {'items': items})

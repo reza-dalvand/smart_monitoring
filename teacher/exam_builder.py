@@ -9,16 +9,15 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from question_bank.constants import QuestionType, BankQuestionVisibility
-from question_bank.forms import BankQuestionFilterForm
+from question_bank.constants import QuestionType, BankQuestionVisibility, MCQ_OPTION_COUNT
+from question_bank.forms import BankQuestionFilterForm, OptionFormSet
 from question_bank.models import BankQuestion
-from question_bank.services import (
-    visible_questions_qs, filter_questions, validate_and_save_question,
-)
+from question_bank.services import visible_questions_qs, filter_questions
+
 from .audit import TeacherAuditService
 from .constants import TeacherPermission, AssessmentStatus
 from .decorators import teacher_scope_required, teacher_permission_required
-from .exam_forms import AssessmentSettingsForm
+from .exam_forms import AssessmentSettingsForm, ExamPrivateQuestionForm
 from .models import Assessment, AssessmentQuestion
 
 
@@ -37,26 +36,38 @@ def _require_draft(request, assessment):
     return True
 
 
+def _apply_guest_defaults(assessment):
+    """همه آزمون‌ها مهمان هستند: بدون کلاس/موضوع/کتاب/پودمان."""
+    assessment.classroom = None
+    assessment.topic = ''
+    assessment.book = None
+    assessment.module = None
+    assessment.allow_guest_access = True
+    assessment.guest_require_class_match = False
+
+
+
 @teacher_scope_required
 @teacher_permission_required(TeacherPermission.ASSESSMENT_CREATE)
 def builder_new(request):
-    scope = request.teacher_scope
     if request.method == 'POST':
-        form = AssessmentSettingsForm(request.POST, scope=scope)
+        form = AssessmentSettingsForm(request.POST)
         if form.is_valid():
             assessment = form.save(commit=False)
             assessment.teacher = request.user
             assessment.status = AssessmentStatus.DRAFT
+            _apply_guest_defaults(assessment)
             assessment.save()
             TeacherAuditService.log(
                 request, action='assessment_create', object_type='Assessment',
-                object_id=assessment.id, classroom=assessment.classroom)
+                object_id=assessment.id, classroom=None)
             messages.success(request, 'آزمون ایجاد شد. اکنون سؤالات را اضافه کنید.')
             return redirect('teacher:assessment_builder', assessment_id=assessment.id)
     else:
-        form = AssessmentSettingsForm(scope=scope)
+        form = AssessmentSettingsForm()
     return render(request, 'teacher/assessments/builder_settings.html',
                   {'form': form, 'is_new': True, 'title': 'آزمون هوشمند جدید'})
+
 
 
 @teacher_scope_required
@@ -90,13 +101,15 @@ def builder_settings(request, assessment_id):
     if not _require_draft(request, assessment):
         return redirect('teacher:assessment_detail', assessment_id=assessment.id)
     if request.method == 'POST':
-        form = AssessmentSettingsForm(request.POST, instance=assessment, scope=scope)
+        form = AssessmentSettingsForm(request.POST, instance=assessment)
         if form.is_valid():
-            form.save()
+            assessment = form.save(commit=False)
+            _apply_guest_defaults(assessment)
+            assessment.save()
             messages.success(request, 'تنظیمات ذخیره شد.')
             return redirect('teacher:assessment_builder', assessment_id=assessment.id)
     else:
-        form = AssessmentSettingsForm(instance=assessment, scope=scope)
+        form = AssessmentSettingsForm(instance=assessment)
     return render(request, 'teacher/assessments/builder_settings.html',
                   {'form': form, 'assessment': assessment, 'is_new': False,
                    'title': 'تنظیمات آزمون'})
@@ -131,6 +144,7 @@ def builder_add_bank(request, assessment_id):
 
 @teacher_scope_required
 def builder_new_question(request, assessment_id):
+    """سؤال اختصاصی ساده: بدون کتاب/پودمان/پایه/موضوع/دشواری/معیار."""
     scope = request.teacher_scope
     assessment = scope.get_assessment_or_404(assessment_id)
     if not _require_draft(request, assessment):
@@ -138,20 +152,35 @@ def builder_new_question(request, assessment_id):
     qtype = request.POST.get('question_type') or request.GET.get('type') or QuestionType.MCQ
     if qtype not in dict(QuestionType.CHOICES):
         qtype = QuestionType.MCQ
-    question, form, fs, rfs = validate_and_save_question(request, qtype, None)
-    if question is not None:
-        if question.visibility != BankQuestionVisibility.PRIVATE:
+    if request.method == 'POST':
+        form = ExamPrivateQuestionForm(request.POST, request.FILES)
+        fs = (OptionFormSet(request.POST, prefix='options', instance=BankQuestion())
+              if qtype == QuestionType.MCQ else None)
+        form_valid = form.is_valid()
+        fs_valid = fs.is_valid() if fs is not None else True
+        if form_valid and fs_valid:
+            question = form.save(commit=False)
+            question.creator = request.user
             question.visibility = BankQuestionVisibility.PRIVATE
-            question.save(update_fields=['visibility', 'updated_at'])
-        AssessmentQuestion.objects.create(
-            assessment=assessment, bank_question=question,
-            order=_next_order(assessment), score=question.suggested_score,
-            difficulty=question.difficulty)
-        messages.success(request, 'سؤال اختصاصی ساخته و به آزمون اضافه شد.')
-        return redirect('teacher:assessment_builder', assessment_id=assessment.id)
+            question.module = None
+            question.topic = ''
+            question.save()
+            if fs is not None:
+                fs.instance = question
+                fs.save()
+            AssessmentQuestion.objects.create(
+                assessment=assessment, bank_question=question,
+                order=_next_order(assessment), score=question.suggested_score)
+            messages.success(request, 'سؤال اختصاصی ساخته و به آزمون اضافه شد.')
+            return redirect('teacher:assessment_builder', assessment_id=assessment.id)
+    else:
+        form = ExamPrivateQuestionForm(initial={'question_type': qtype})
+        fs = (OptionFormSet(prefix='options', instance=BankQuestion(),
+                            initial=[{'order': i} for i in range(1, MCQ_OPTION_COUNT + 1)])
+              if qtype == QuestionType.MCQ else None)
     return render(request, 'teacher/assessments/builder_question.html', {
-        'form': form, 'option_formset': fs, 'rubric_formset': rfs, 'qtype': qtype,
-        'is_create': True, 'assessment': assessment, 'is_privileged': False,
+        'form': form, 'option_formset': fs, 'qtype': qtype,
+        'is_create': True, 'assessment': assessment,
         'title': 'سؤال اختصاصی جدید',
     })
 

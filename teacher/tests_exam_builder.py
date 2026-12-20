@@ -1,12 +1,15 @@
-"""تست‌های آزمون‌ساز ترکیبی معلم (مرحله ۳)."""
+"""تست‌های آزمون‌ساز مهمان (بدون کلاس/کتاب/پودمان) + تاریخ شمسی + سؤال اختصاصی ساده."""
+import jdatetime
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from dashboard.models import Classroom
 from question_bank.constants import QuestionType, BankQuestionStatus, BankQuestionVisibility
 from question_bank.models import CurriculumBook, CurriculumModule, BankQuestion, QuestionOption
 from .constants import AssessmentStatus
+from .exam_forms import to_jalali_str
 from .models import Assessment, AssessmentQuestion
 
 User = get_user_model()
@@ -37,20 +40,19 @@ class BuilderBase(TestCase):
                            status=BankQuestionStatus.DRAFT)
 
     def settings_post(self, **over):
-        data = {'title': 'آزمون تست', 'classroom': self.cls.id, 'topic': '',
-                'duration_minutes': '30', 'total_score': '20', 'max_attempts': '1'}
+        data = {'title': 'آزمون تست', 'duration_minutes': '30',
+                'total_score': '20', 'max_attempts': '1'}
         data.update(over)
         return data
 
     def make_assessment(self, total=2.0, status=AssessmentStatus.DRAFT, teacher=None):
         return Assessment.objects.create(
-            title='آزمون', teacher=teacher or self.teacher, classroom=self.cls,
+            title='آزمون', teacher=teacher or self.teacher,
             total_score=total, duration_minutes=30, status=status)
 
     def mcq_post(self, **over):
-        data = {'question_type': 'mcq', 'text': 'سؤال اختصاصی', 'module': self.module.id,
-                'topic': '', 'difficulty': 'medium', 'suggested_score': '1',
-                'explanation': '', 'standard_answer': '', 'visibility': 'private',
+        data = {'question_type': 'mcq', 'text': 'سؤال اختصاصی',
+                'suggested_score': '1', 'standard_answer': '', 'explanation': '',
                 'options-TOTAL_FORMS': '4', 'options-INITIAL_FORMS': '0',
                 'options-MIN_NUM_FORMS': '4', 'options-MAX_NUM_FORMS': '4'}
         for i in range(4):
@@ -63,13 +65,43 @@ class BuilderBase(TestCase):
 
 
 class BuilderCreateTests(BuilderBase):
-    def test_create_draft(self):
+    def test_create_draft_guest_only(self):
         self.client.force_login(self.teacher)
         resp = self.client.post(reverse('teacher:assessment_builder_new'), self.settings_post())
         self.assertEqual(resp.status_code, 302)
         a = Assessment.objects.get(title='آزمون تست')
         self.assertEqual(a.status, AssessmentStatus.DRAFT)
         self.assertEqual(a.teacher, self.teacher)
+        self.assertIsNone(a.classroom)
+        self.assertIsNone(a.book)
+        self.assertIsNone(a.module)
+        self.assertTrue(a.allow_guest_access)
+        self.assertFalse(a.guest_require_class_match)
+
+    def test_create_with_jalali_times(self):
+        self.client.force_login(self.teacher)
+        resp = self.client.post(reverse('teacher:assessment_builder_new'), self.settings_post(
+            start_time='۱۴۰۵/۱۰/۰۱ ۰۸:۰۰', end_time='1405/10/01 10:30'))
+        self.assertEqual(resp.status_code, 302)
+        a = Assessment.objects.get(title='آزمون تست')
+        self.assertIsNotNone(a.start_time)
+        self.assertTrue(timezone.is_aware(a.start_time))
+        self.assertEqual(to_jalali_str(a.start_time), '1405/10/01 08:00')
+        self.assertEqual(to_jalali_str(a.end_time), '1405/10/01 10:30')
+
+    def test_invalid_jalali_rejected(self):
+        self.client.force_login(self.teacher)
+        resp = self.client.post(reverse('teacher:assessment_builder_new'), self.settings_post(
+            start_time='1405/13/40 99:99'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertFalse(Assessment.objects.filter(title='آزمون تست').exists())
+
+    def test_end_before_start_rejected(self):
+        self.client.force_login(self.teacher)
+        resp = self.client.post(reverse('teacher:assessment_builder_new'), self.settings_post(
+            start_time='1405/10/01 10:00', end_time='1405/10/01 08:00'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertFalse(Assessment.objects.filter(title='آزمون تست').exists())
 
     def test_student_blocked(self):
         self.client.force_login(self.student)
@@ -79,6 +111,10 @@ class BuilderCreateTests(BuilderBase):
         a = self.make_assessment(teacher=self.other)
         self.client.force_login(self.teacher)
         self.assertEqual(self.client.get(reverse('teacher:assessment_builder', args=[a.id])).status_code, 404)
+
+    def test_classic_create_removed(self):
+        self.client.force_login(self.teacher)
+        self.assertEqual(self.client.get('/teacher/assessments/create/').status_code, 404)
 
 
 class BuilderQuestionTests(BuilderBase):
@@ -96,7 +132,7 @@ class BuilderQuestionTests(BuilderBase):
         a = self.make_assessment()
         self.client.force_login(self.teacher)
         self.client.post(reverse('teacher:assessment_builder_add_bank', args=[a.id]),
-                         {'bank_questions': [foreign.id]})
+                        {'bank_questions': [foreign.id]})
         self.assertEqual(a.questions.count(), 0)
 
     def test_create_private_question_and_attach(self):
@@ -109,6 +145,31 @@ class BuilderQuestionTests(BuilderBase):
         q = a.questions.first().bank_question
         self.assertEqual(q.visibility, BankQuestionVisibility.PRIVATE)
         self.assertEqual(q.creator, self.teacher)
+        self.assertIsNone(q.module)
+        self.assertEqual(q.topic, '')
+
+    def test_create_essay_question_without_rubric(self):
+        a = self.make_assessment()
+        self.client.force_login(self.teacher)
+        resp = self.client.post(reverse('teacher:assessment_builder_new_question', args=[a.id]),
+                                {'question_type': 'essay', 'text': 'سؤال تشریحی',
+                                 'suggested_score': '2', 'standard_answer': 'پاسخ استاندارد',
+                                 'explanation': ''})
+        self.assertEqual(resp.status_code, 302)
+        self.assertEqual(a.questions.count(), 1)
+        q = a.questions.first().bank_question
+        self.assertEqual(q.question_type, QuestionType.ESSAY)
+        self.assertEqual(q.rubrics.count(), 0)
+        self.assertEqual(a.questions.first().score, 2)
+
+    def test_essay_requires_standard_answer(self):
+        a = self.make_assessment()
+        self.client.force_login(self.teacher)
+        resp = self.client.post(reverse('teacher:assessment_builder_new_question', args=[a.id]),
+                                {'question_type': 'essay', 'text': 'سؤال تشریحی',
+                                 'suggested_score': '2', 'standard_answer': '', 'explanation': ''})
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(a.questions.count(), 0)
 
     def test_update_scores_and_remove(self):
         a = self.make_assessment()

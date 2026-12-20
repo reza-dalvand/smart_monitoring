@@ -60,9 +60,7 @@ urlpatterns = [
 
     # Assessments
     path('assessments/', views.teacher_assessments, name='assessments'),
-    path('assessments/create/', views.teacher_assessment_create, name='assessment_create'),
     path('assessments/<int:assessment_id>/', views.teacher_assessment_detail, name='assessment_detail'),
-    path('assessments/<int:assessment_id>/publish/', views.teacher_assessment_publish, name='assessment_publish'),
 
 
      # Smart Exam Builder

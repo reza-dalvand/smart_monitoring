@@ -1,4 +1,5 @@
 {% extends 'teacher/base_teacher.html' %}
+{% load jalali %}
 {% block title %}{{ title }}{% endblock %}
 
 {% block content %}
@@ -9,11 +10,11 @@
         <a href="{% url 'teacher:assessment_builder' assessment.id %}" class="t-btn t-btn-primary">
             <i class="bi bi-sliders"></i> آزمون‌ساز
         </a>
-        <form method="post" action="{% url 'teacher:assessment_publish' assessment.id %}">
+        <form method="post" action="{% url 'teacher:assessment_builder_publish' assessment.id %}">
             {% csrf_token %}
             <button type="submit" class="t-btn t-btn-success"
-                    onclick="return confirm('آیا از انتشار این ارزیابی مطمئن هستید؟ دانش‌آموزان قادر به مشاهده آن خواهند بود.');">
-                <i class="bi bi-send-fill"></i> انتشار ارزیابی
+                    onclick="return confirm('آیا از انتشار این آزمون مطمئن هستید؟ لینک اختصاصی ساخته می‌شود.');">
+                <i class="bi bi-send-fill"></i> انتشار آزمون
             </button>
         </form>
         {% endif %}
@@ -33,12 +34,12 @@
     <div class="t-card-body">
         <div class="row g-3">
             <div class="col-md-3">
-                <small class="text-muted d-block">کلاس</small>
-                <strong>{{ assessment.classroom.name }}</strong>
+                <small class="text-muted d-block">زمان شروع (شمسی)</small>
+                <strong>{{ assessment.start_time|jalali|default:"—" }}</strong>
             </div>
             <div class="col-md-3">
-                <small class="text-muted d-block">موضوع</small>
-                <strong>{{ assessment.topic|default:"-" }}</strong>
+                <small class="text-muted d-block">زمان پایان (شمسی)</small>
+                <strong>{{ assessment.end_time|jalali|default:"—" }}</strong>
             </div>
             <div class="col-md-2">
                 <small class="text-muted d-block">مدت</small>
@@ -78,7 +79,7 @@
                 <i class="bi bi-clipboard"></i> کپی
             </button>
         </div>
-        <div class="form-text">این لینک را در اختیار دانش‌آموزان قرار دهید. شرکت بدون ورود به سامانه نیز ممکن است.</div>
+        <div class="form-text">این لینک را در اختیار شرکت‌کنندگان قرار دهید. شرکت بدون ورود به سامانه (مهمان) انجام می‌شود.</div>
     </div>
 </div>
 <script>
@@ -98,7 +99,7 @@ function copyExamLink(){
 <!-- Questions -->
 <div class="t-card">
     <div class="t-card-header">
-        <h6 class="t-card-title"><i class="bi bi-list-ol"></i> سوالات ارزیابی</h6>
+        <h6 class="t-card-title"><i class="bi bi-list-ol"></i> سوالات آزمون</h6>
         <span class="t-badge info">{{ questions|length }} سوال</span>
     </div>
     <div class="t-card-body">
@@ -109,8 +110,8 @@ function copyExamLink(){
                     <tr>
                         <th>ترتیب</th>
                         <th>متن سوال</th>
+                        <th>نوع</th>
                         <th>نمره</th>
-                        <th>سطح دشواری</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -118,23 +119,21 @@ function copyExamLink(){
                     <tr>
                         <td><strong>{{ aq.order }}</strong></td>
                         <td>{{ aq.text|truncatechars:80 }}</td>
-                        <td>{{ aq.score }}</td>
                         <td>
-                            {% if aq.difficulty == 'easy' %}
-                                {% include "teacher/components/status_badge.html" with status="completed" display="آسان" %}
-                            {% elif aq.difficulty == 'medium' %}
-                                {% include "teacher/components/status_badge.html" with status="pending" display="متوسط" %}
+                            {% if aq.question_type == 'mcq' %}
+                                <span class="t-badge info">چهارگزینه‌ای</span>
                             {% else %}
-                                {% include "teacher/components/status_badge.html" with status="absent" display="سخت" %}
+                                <span class="t-badge">تشریحی</span>
                             {% endif %}
                         </td>
+                        <td>{{ aq.score }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
         {% else %}
-            {% include "teacher/components/empty_state.html" with icon="bi-question-circle" title="سوالی اضافه نشده" message="از بانک سوال، سوالات مورد نظر را به این ارزیابی اضافه کنید." %}
+            {% include "teacher/components/empty_state.html" with icon="bi-question-circle" title="سوالی اضافه نشده" message="از بانک سوال، سوالات مورد نظر را به این آزمون اضافه کنید." %}
         {% endif %}
     </div>
 </div>

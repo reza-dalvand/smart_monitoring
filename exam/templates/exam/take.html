@@ -147,11 +147,19 @@
   window.addEventListener('focus',()=>sendEvent('focus'));
   window.addEventListener('pagehide',()=>sendEvent('pagehide',true));
 
-  // ── محدودیت کپی (بازدارنده، نه قطعی) ──
-  const content=document.getElementById('examContent');
+  // ── محدودیت کپی/راست‌کلیک (بازدارنده، نه قطعی) ──
   function inEditable(t){return t&&(t.tagName==='TEXTAREA'||t.tagName==='INPUT');}
-  ['contextmenu','copy','cut','dragstart'].forEach(ev=>{
-    content.addEventListener(ev,e=>{if(!inEditable(e.target))e.preventDefault();});
+  // راست‌کلیک، کپی، برش، کشیدن و انتخاب متن در کل صفحه (به‌جز کادر پاسخ دانش‌آموز)
+  ['contextmenu','copy','cut','dragstart','selectstart'].forEach(ev=>{
+    document.addEventListener(ev,e=>{if(!inEditable(e.target))e.preventDefault();});
+  });
+  // میان‌برهای صفحه‌کلید: Ctrl+C / Ctrl+X / Ctrl+A / Ctrl+S / Ctrl+P / Ctrl+U و DevTools
+  document.addEventListener('keydown',e=>{
+    const k=(e.key||'').toLowerCase();
+    const ctrl=e.ctrlKey||e.metaKey;
+    if(ctrl&&['c','x','a'].includes(k)&&!inEditable(e.target)){e.preventDefault();return;}
+    if(ctrl&&['s','p','u'].includes(k)){e.preventDefault();return;}
+    if(k==='f12'||(ctrl&&e.shiftKey&&['i','j','c'].includes(k))){e.preventDefault();}
   });
 
   // ── واترمارک ──

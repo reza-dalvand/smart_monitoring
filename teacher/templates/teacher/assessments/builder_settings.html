@@ -1,5 +1,8 @@
 {% extends 'teacher/base_teacher.html' %}
 {% block title %}{{ title }}{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/css/persian-datepicker.min.css">
+{% endblock %}
 {% block content %}
 <div class="t-page-header">
   <div class="t-page-title"><i class="bi bi-sliders"></i> {{ title }}</div>
@@ -18,12 +21,7 @@
     <div class="t-card-header"><h6 class="t-card-title"><i class="bi bi-info-circle"></i> اطلاعات آزمون</h6></div>
     <div class="t-card-body">
       {% include "teacher/assessments/_field.html" with field=form.title %}
-      <div class="row g-2">
-        <div class="col-12 col-md-6">{% include "teacher/assessments/_field.html" with field=form.classroom %}</div>
-        <div class="col-12 col-md-6">{% include "teacher/assessments/_field.html" with field=form.topic %}</div>
-        <div class="col-12 col-md-6">{% include "teacher/assessments/_field.html" with field=form.book %}</div>
-        <div class="col-12 col-md-6">{% include "teacher/assessments/_field.html" with field=form.module %}</div>
-      </div>
+      <div class="form-text">این آزمون به‌صورت <strong>مهمان</strong> برگزار می‌شود؛ شرکت‌کنندگان با لینک عمومی و بدون ورود به سامانه در آن شرکت می‌کنند.</div>
     </div>
   </div>
   <div class="t-card mb-3">
@@ -35,9 +33,16 @@
         <div class="col-6 col-md-3">{% include "teacher/assessments/_field.html" with field=form.max_attempts %}</div>
       </div>
       <div class="row g-2">
-        <div class="col-12 col-md-6">{% include "teacher/assessments/_field.html" with field=form.start_time %}</div>
-        <div class="col-12 col-md-6">{% include "teacher/assessments/_field.html" with field=form.end_time %}</div>
+        <div class="col-12 col-md-6">
+          {% include "teacher/assessments/_field.html" with field=form.start_time %}
+          <button type="button" class="btn btn-link btn-sm p-0 clear-jalali" data-target="{{ form.start_time.id_for_label }}">پاک کردن زمان شروع</button>
+        </div>
+        <div class="col-12 col-md-6">
+          {% include "teacher/assessments/_field.html" with field=form.end_time %}
+          <button type="button" class="btn btn-link btn-sm p-0 clear-jalali" data-target="{{ form.end_time.id_for_label }}">پاک کردن زمان پایان</button>
+        </div>
       </div>
+      <div class="form-text">تاریخ‌ها به تقویم <strong>شمسی</strong> انتخاب می‌شوند. اگر زمان شروع خالی بماند، هنگام انتشار، زمان حال ثبت می‌شود.</div>
     </div>
   </div>
   <div class="t-card mb-3">
@@ -45,8 +50,6 @@
     <div class="t-card-body">
       {% include "teacher/assessments/_check.html" with field=form.randomize_questions %}
       {% include "teacher/assessments/_check.html" with field=form.show_result %}
-      {% include "teacher/assessments/_check.html" with field=form.allow_guest_access %}
-      {% include "teacher/assessments/_check.html" with field=form.guest_require_class_match %}
     </div>
   </div>
   <div class="t-card mb-3">
@@ -64,20 +67,32 @@
   </div>
   <button type="submit" class="t-btn t-btn-primary"><i class="bi bi-check-lg"></i> {% if is_new %}ایجاد آزمون و افزودن سؤال{% else %}ذخیره تنظیمات{% endif %}</button>
 </form>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/persian-date@1.1.0/dist/persian-date.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/js/persian-datepicker.min.js"></script>
 <script>
 (function(){
-  const book=document.getElementById('id_book');
-  const module=document.getElementById('id_module');
-  if(book&&module){
-    book.addEventListener('change',()=>{
-      fetch("{% url 'question_bank:api_modules' %}?book="+encodeURIComponent(book.value))
-        .then(r=>r.json()).then(d=>{
-          const cur=module.value; module.innerHTML='<option value="">---------</option>';
-          d.modules.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent='پودمان '+m.number+' — '+m.title;module.appendChild(o);});
-          module.value=cur;
-        });
+  if(!window.jQuery || !jQuery.fn.persianDatepicker) return;
+  jQuery('.jalali-dtp').each(function(){
+    jQuery(this).persianDatepicker({
+      format: 'YYYY/MM/DD HH:mm',
+      initialValueType: 'persian',
+      observer: true,
+      persianDigit: false,
+      calendar: {persian: {locale: 'fa'}},
+      toolbox: {calendarSwitch: {enabled: false}},
+      timePicker: {
+        enabled: true,
+        second: {enabled: false},
+        meridian: {enabled: false}
+      }
     });
-  }
+  });
+  jQuery('.clear-jalali').on('click', function(){
+    document.getElementById(this.dataset.target).value = '';
+  });
 })();
 </script>
 {% endblock %}

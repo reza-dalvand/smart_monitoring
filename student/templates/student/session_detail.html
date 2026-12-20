@@ -149,25 +149,6 @@
 </div>
 {% endif %}
 
-<!-- Assessments -->
-{% if assessments %}
-<div class="s-card mb-3">
-    <div class="s-card-header">
-        <h6 class="s-card-title"><i class="bi bi-clipboard-check-fill"></i> ارزیابی‌های این جلسه</h6>
-    </div>
-    <div class="s-card-body">
-        {% for assessment in assessments %}
-        <div class="d-flex align-items-center justify-content-between py-2 {% if not forloop.last %}border-bottom{% endif %}">
-            <strong style="font-size:.88rem;">{{ assessment.title }}</strong>
-            <a href="{% url 'student:assessment_detail' assessment.id %}" class="s-btn s-btn-outline s-btn-sm">
-                <i class="bi bi-eye"></i> مشاهده
-            </a>
-        </div>
-        {% endfor %}
-    </div>
-</div>
-{% endif %}
-
 <!-- Homeworks -->
 {% if homeworks %}
 <div class="s-card">

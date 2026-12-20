@@ -1,6 +1,7 @@
 Django>=6.1.1
 django-bootstrap5>=23.0
 Pillow>=10.0.0
+jdatetime>=5.0
 
 # تشخیص چهره (برای حالت واقعی)
 insightface>=0.7.3
