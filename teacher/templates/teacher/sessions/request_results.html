@@ -1,0 +1,135 @@
+{% extends 'teacher/base_teacher.html' %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="t-page-header">
+    <div class="t-page-title"><i class="bi bi-clipboard-data-fill"></i> نتایج درخواست #{{ attendance_request.id }}</div>
+    <div class="d-flex gap-2">
+        {% if attendance_request.status == 'active' %}
+        <form method="post" action="{% url 'teacher:teacher_finish_request' attendance_request.id %}">
+            {% csrf_token %}
+            <button type="submit" class="t-btn t-btn-danger t-btn-sm"
+                    onclick="return confirm('آیا از پایان دادن درخواست مطمئن هستید؟');">
+                <i class="bi bi-stop-circle-fill"></i> پایان درخواست
+            </button>
+        </form>
+        {% endif %}
+        <a href="{% url 'teacher:class_detail' classroom.id %}" class="t-btn t-btn-outline t-btn-sm">
+            <i class="bi bi-arrow-right"></i> بازگشت به کلاس
+        </a>
+    </div>
+</div>
+
+<!-- Info -->
+<div class="t-card mb-4" style="border-right:4px solid var(--t-primary);">
+    <div class="t-card-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <small class="text-muted d-block">کلاس</small>
+                <strong>{{ classroom.name }} — {{ classroom.subject }}</strong>
+            </div>
+            <div class="col-md-4">
+                <small class="text-muted d-block">نوع درخواست</small>
+                <strong>{{ attendance_request.get_request_type_display }}</strong>
+            </div>
+            <div class="col-md-4">
+                <small class="text-muted d-block">وضعیت</small>
+                {% if attendance_request.status == 'active' %}
+                    {% include "teacher/components/status_badge.html" with status="active" display="فعال" %}
+                {% else %}
+                    {% include "teacher/components/status_badge.html" with status="completed" display="پایان یافته" %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- KPIs -->
+<div class="t-kpi-grid">
+    {% include "teacher/components/kpi_card.html" with icon="bi-people-fill" value=total_students label="کل دانش‌آموزان" color="" %}
+    {% include "teacher/components/kpi_card.html" with icon="bi-person-check-fill" value=present_count label="حاضر" color="success" %}
+    {% include "teacher/components/kpi_card.html" with icon="bi-person-x-fill" value=absent_count label="غایب" color="danger" %}
+    {% include "teacher/components/kpi_card.html" with icon="bi-hourglass-split" value=pending_count label="در انتظار" color="warning" %}
+</div>
+
+<!-- Questions Stats -->
+{% if questions_stats %}
+<div class="t-card mb-4">
+    <div class="t-card-header">
+        <h6 class="t-card-title"><i class="bi bi-collection-fill"></i> آمار سوالات</h6>
+    </div>
+    <div class="t-card-body">
+        {% for stat in questions_stats %}
+        <div class="d-flex align-items-center justify-content-between p-3 mb-2 rounded-3"
+             style="background:#f8fafc;border:1px solid var(--t-border);">
+            <div class="flex-grow-1">
+                <strong style="font-size:.88rem;">سوال {{ stat.request_question.order }}:</strong>
+                <span style="font-size:.85rem;">{{ stat.question.text|truncatechars:80 }}</span>
+            </div>
+            <div class="d-flex gap-2">
+                <span class="t-badge success"><i class="bi bi-check-circle-fill"></i> {{ stat.correct_count }}</span>
+                <span class="t-badge danger"><i class="bi bi-x-circle-fill"></i> {{ stat.wrong_count }}</span>
+                <span class="t-badge warning"><i class="bi bi-dash-circle"></i> {{ stat.no_answer_count }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Students Table -->
+<div class="t-card">
+    <div class="t-card-header">
+        <h6 class="t-card-title"><i class="bi bi-people-fill"></i> وضعیت دانش‌آموزان</h6>
+    </div>
+    <div class="t-card-body">
+        {% if students_detail %}
+        <div class="table-responsive">
+            <table class="t-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>دانش‌آموز</th>
+                        <th>وضعیت حضور</th>
+                        {% if questions_stats %}
+                        <th>صحیح</th>
+                        <th>غلط</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in students_detail %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="t-student-avatar" style="width:32px;height:32px;font-size:.8rem;">
+                                    {{ item.student.username|first|upper }}
+                                </div>
+                                <strong>{{ item.student.get_full_name|default:item.student.username }}</strong>
+                            </div>
+                        </td>
+                        <td>
+                            {% if item.response.final_status == 'present' %}
+                                {% include "teacher/components/status_badge.html" with status="present" display="حاضر" %}
+                            {% elif item.response.final_status == 'absent' %}
+                                {% include "teacher/components/status_badge.html" with status="absent" display="غایب" %}
+                            {% else %}
+                                {% include "teacher/components/status_badge.html" with status="pending" display="در انتظار" %}
+                            {% endif %}
+                        </td>
+                        {% if questions_stats %}
+                        <td><strong style="color:var(--t-success);">{{ item.correct }}</strong></td>
+                        <td><strong style="color:var(--t-danger);">{{ item.wrong }}</strong></td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            {% include "teacher/components/empty_state.html" with icon="bi-people" title="دانش‌آموزی یافت نشد" message="هنوز پاسخی ثبت نشده است." %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

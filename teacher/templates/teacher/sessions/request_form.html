@@ -1,0 +1,157 @@
+{% extends 'teacher/base_teacher.html' %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="t-page-header">
+    <div class="t-page-title"><i class="bi bi-send-fill"></i> ایجاد درخواست حضور / سوال</div>
+</div>
+
+<div class="t-card" style="max-width:800px;margin:0 auto;">
+    <!-- Header -->
+    <div class="t-card-header" style="background:linear-gradient(135deg,var(--t-primary),var(--t-primary-light));color:#fff;">
+        <h6 class="t-card-title" style="color:#fff;">
+            <i class="bi bi-info-circle-fill"></i>
+            {{ classroom.name }} — {{ classroom.subject }} | جلسه {{ session.id }}
+        </h6>
+        <small style="color:rgba(255,255,255,.8);">
+            تعداد دانش‌آموزان: {{ classroom.students.count }}
+        </small>
+    </div>
+
+    <div class="t-card-body">
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <!-- ═══ نوع درخواست ═══ -->
+            <div class="mb-4">
+                <label class="t-form-label">
+                    <i class="bi bi-list-check me-1" style="color:var(--t-secondary);"></i>
+                    نوع درخواست را انتخاب کنید
+                </label>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <input type="radio" class="btn-check" name="request_type"
+                               id="face_only" value="face_only" checked onchange="toggleQuestions()">
+                        <label class="t-btn t-btn-outline w-100 justify-content-center" for="face_only"
+                               style="padding:14px 10px;" id="label_face_only">
+                            <i class="bi bi-person-check-fill d-block mb-1" style="font-size:1.5rem;"></i>
+                            فقط حضور و غیاب
+                        </label>
+                    </div>
+                    <div class="col-md-4">
+                        <input type="radio" class="btn-check" name="request_type"
+                               id="question_only" value="question_only" onchange="toggleQuestions()">
+                        <label class="t-btn t-btn-outline w-100 justify-content-center" for="question_only"
+                               style="padding:14px 10px;" id="label_question_only">
+                            <i class="bi bi-question-circle-fill d-block mb-1" style="font-size:1.5rem;"></i>
+                            فقط سوال
+                        </label>
+                    </div>
+                    <div class="col-md-4">
+                        <input type="radio" class="btn-check" name="request_type"
+                               id="face_and_question" value="face_and_question" onchange="toggleQuestions()">
+                        <label class="t-btn t-btn-outline w-100 justify-content-center" for="face_and_question"
+                               style="padding:14px 10px;" id="label_face_and_question">
+                            <i class="bi bi-person-check-fill d-block mb-1" style="font-size:1.2rem;"></i>
+                            <i class="bi bi-question-circle-fill" style="font-size:1.2rem;"></i>
+                            <span class="d-block mt-1">حضور + سوال</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ مهلت اسکن چهره ═══ -->
+            <div class="mb-4" id="faceTimeGroup">
+                <label class="t-form-label">
+                    <i class="bi bi-clock-fill me-1" style="color:var(--t-secondary);"></i>
+                    مهلت اسکن چهره (ثانیه)
+                </label>
+                <input type="number" name="face_time_seconds" class="t-form-control"
+                       value="120" min="30" max="600">
+                <small class="text-muted mt-1 d-block">
+                    زمانی که دانش‌آموز برای اسکن چهره فرصت دارد (۳۰ تا ۶۰۰ ثانیه)
+                </small>
+            </div>
+
+            <!-- ═══ انتخاب سوالات ═══ -->
+            <div class="mb-4" id="questionsGroup" style="display:none;">
+                <label class="t-form-label">
+                    <i class="bi bi-collection-fill me-1" style="color:var(--t-secondary);"></i>
+                    سوالات را انتخاب کنید
+                </label>
+                <div style="background:#f8fafc;border:1px solid var(--t-border);border-radius:14px;
+                            padding:16px;max-height:320px;overflow-y:auto;">
+                    {% if questions_form.questions.field.queryset %}
+                        {% for question in questions_form.questions.field.queryset %}
+                        <div class="d-flex align-items-start gap-2 p-3 mb-2 rounded-3"
+                             style="background:#fff;border:1px solid var(--t-border);">
+                            <input type="checkbox" name="questions" value="{{ question.id }}"
+                                   id="q_{{ question.id }}" class="form-check-input mt-1">
+                            <label for="q_{{ question.id }}" style="cursor:pointer;flex:1;">
+                                <strong style="font-size:.88rem;">سوال {{ question.id }}:</strong>
+                                <span style="font-size:.85rem;">{{ question.text|truncatechars:100 }}</span>
+                                {% if question.topic %}
+                                <br><small class="text-muted">مبحث: {{ question.topic }}</small>
+                                {% endif %}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-muted py-4">
+                            <i class="bi bi-inbox" style="font-size:2.5rem;opacity:.4;"></i>
+                            <p class="mt-2 mb-2">هیچ سوال تاییدشده‌ای در بانک سوال این کلاس وجود ندارد.</p>
+                            <a href="{% url 'teacher:question_create' %}" class="t-btn t-btn-primary t-btn-sm">
+                                <i class="bi bi-plus-circle me-1"></i> ساخت سوال جدید
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- ═══ دکمه‌ها ═══ -->
+            <div class="d-flex gap-2">
+                <button type="submit" class="t-btn t-btn-success flex-grow-1 justify-content-center" style="padding:13px;">
+                    <i class="bi bi-send-fill"></i> ایجاد و ارسال درخواست
+                </button>
+                <a href="{% url 'teacher:class_detail' classroom.id %}" class="t-btn t-btn-outline">
+                    <i class="bi bi-x-circle"></i> انصراف
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function toggleQuestions() {
+    const requestType = document.querySelector('input[name="request_type"]:checked').value;
+    const questionsGroup = document.getElementById('questionsGroup');
+    const faceTimeGroup = document.getElementById('faceTimeGroup');
+
+    // استایل دکمه‌ها
+    document.querySelectorAll('.btn-check').forEach(btn => {
+        const label = document.querySelector(`label[for="${btn.id}"]`);
+        if (btn.checked) {
+            label.style.background = 'var(--t-primary)';
+            label.style.color = '#fff';
+            label.style.borderColor = 'var(--t-primary)';
+        } else {
+            label.style.background = 'transparent';
+            label.style.color = 'var(--t-primary)';
+            label.style.borderColor = '#dfe6f2';
+        }
+    });
+
+    if (requestType === 'question_only' || requestType === 'face_and_question') {
+        questionsGroup.style.display = 'block';
+    } else {
+        questionsGroup.style.display = 'none';
+    }
+    if (requestType === 'question_only') {
+        faceTimeGroup.style.display = 'none';
+    } else {
+        faceTimeGroup.style.display = 'block';
+    }
+}
+document.addEventListener('DOMContentLoaded', toggleQuestions);
+</script>
+{% endblock %}
