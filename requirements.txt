@@ -1,12 +1,8 @@
-Django>=6.1.1
+Django>=6.1.1,<6.2
 django-bootstrap5>=23.0
 Pillow>=10.0.0
 jdatetime>=5.0
-
-# تشخیص چهره (برای حالت واقعی)
-insightface>=0.7.3
-onnxruntime>=1.16.0
-opencv-python-headless>=4.8.0
-numpy>=1.24.0
-
-openai
+openai>=1.40,<3
+gunicorn>=23.0
+numpy>=2.1
+opencv-python-headless>=4.10

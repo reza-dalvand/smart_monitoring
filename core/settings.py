@@ -1,17 +1,18 @@
-"""
-Django settings for core project.
-"""
+"""Django settings for core project — env-driven."""
 from pathlib import Path
 import os
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# در توسعه فعلاً همین بمونه، در پروداکشن باید عوض بشه
+
+def _env_bool(name: str, default: str = '0') -> bool:
+    return os.getenv(name, default) == '1'
+
+
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-dev-only-key-change-in-production')
-
-DEBUG = True
-
-ALLOWED_HOSTS = ['*']
+DEBUG = _env_bool('DEBUG', '1')
+ALLOWED_HOSTS = [h.strip() for h in os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',') if h.strip()]
+CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',') if o.strip()]
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -21,7 +22,6 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
-    # اپ‌های محلی
     'accounts.apps.AccountsConfig',
     'dashboard.apps.DashboardConfig',
     'teacher.apps.TeacherConfig',
@@ -34,7 +34,6 @@ INSTALLED_APPS = [
     'question_bank.apps.QuestionBankConfig',
     'exam.apps.ExamConfig',
 
-    # پکیج‌های جانبی
     'django_bootstrap5',
 ]
 
@@ -49,7 +48,6 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = 'core.urls'
-
 AUTH_USER_MODEL = 'accounts.User'
 
 TEMPLATES = [
@@ -73,7 +71,12 @@ WSGI_APPLICATION = 'core.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': os.getenv('SQLITE_PATH', str(BASE_DIR / 'db.sqlite3')),
+        'OPTIONS': {
+            'timeout': 30,
+            'transaction_mode': 'IMMEDIATE',
+            'init_command': 'PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;',
+        },
     }
 }
 
@@ -89,20 +92,35 @@ TIME_ZONE = 'Asia/Tehran'
 USE_I18N = True
 USE_TZ = True
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+MEDIA_URL = '/media/'
+MEDIA_ROOT = Path(os.getenv('MEDIA_ROOT', str(BASE_DIR / 'media')))
 
 LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'dashboard:home'
 LOGOUT_REDIRECT_URL = 'accounts:login'
 
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+# ── Production security (active only when DEBUG=0) ──
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = _env_bool('SECURE_SSL_REDIRECT', '0')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_HSTS_SECONDS = int(os.getenv('SECURE_HSTS_SECONDS', '0'))
+    X_FRAME_OPTIONS = 'DENY'
 
-# ═══════════════════════════════════════════════
-# تنظیمات احراز هویت چهره
-# ═══════════════════════════════════════════════
-FACE_AI_ENABLED = True
-FACE_AI_MOCK = False
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'root': {'handlers': ['console'], 'level': 'INFO'},
+}
+
+# ═══ Face verification (ready but switchable via env) ═══
+FACE_AI_ENABLED = _env_bool('FACE_AI_ENABLED', '1')
+FACE_AI_MOCK = _env_bool('FACE_AI_MOCK', '0')
 FACE_MODEL_DIR = BASE_DIR / 'models'
 FACE_DETECTION_MODEL = 'buffalo_l'
 FACE_RECOGNITION_MODEL = 'buffalo_l'
@@ -147,11 +165,9 @@ FACE_MEDIAPIPE_MODULE_URL = 'face/mediapipe/vision_bundle.mjs'
 FACE_MEDIAPIPE_WASM_BASE = 'face/mediapipe/wasm'
 FACE_MEDIAPIPE_MODEL = 'face/mediapipe/face_landmarker.task'
 
-# ═══════════════════════════════════════════════
-# تنظیمات هوش مصنوعی
-# ═══════════════════════════════════════════════
+# ═══ AI (keys ONLY from environment) ═══
 AI_QUESTION_GENERATION = {
-    'API_KEY': os.getenv('GAPGPT_API_KEY', 'sk-TZEzM1DInDxjJYm5sKKU7tWcJmFydAjiJ2jYaQDpoY52jOk6'),
+    'API_KEY': os.getenv('GAPGPT_API_KEY', ''),
     'BASE_URL': 'https://api.gapgpt.app/v1',
     'MODEL': 'gapgpt-gemma-26b-a4b',
     'MAX_TOKENS': 4096,
@@ -171,12 +187,8 @@ AI_RATE_LIMIT = {
     'REQUESTS_PER_HOUR': 100,
 }
 
-
-# ═══════════════════════════════════════════════
-# تنظیمات تصحیح هوشمند پاسخ تشریحی (مستقل از تولید سؤال)
-# ═══════════════════════════════════════════════
 AI_ESSAY_GRADING = {
-    'API_KEY': os.getenv('GAPGPT_API_KEY', 'sk-TZEzM1DInDxjJYm5sKKU7tWcJmFydAjiJ2jYaQDpoY52jOk6'),
+    'API_KEY': os.getenv('GAPGPT_API_KEY', ''),
     'BASE_URL': 'https://api.gapgpt.app/v1',
     'MODEL': 'gapgpt-gemma-26b-a4b',
     'MAX_TOKENS': 2048,
