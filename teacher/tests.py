@@ -12,6 +12,7 @@ from .models import (
 )
 from .scope import TeacherScope
 from .constants import SessionStatus
+from django.utils import timezone
 
 User = get_user_model()
 
