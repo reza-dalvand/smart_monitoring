@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}{{ period_name }} - {{ classroom.name }} - پنل معلم{% endblock %}
 {% block content %}
 <style>
@@ -662,7 +663,7 @@
 
 {% if daily_stats %}
 {{ daily_stats|json_script:"dailyStatsData" }}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{% static 'vendor/cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js' %}"></script>
 <script>
 (function () {
     function initPeriodCharts() {

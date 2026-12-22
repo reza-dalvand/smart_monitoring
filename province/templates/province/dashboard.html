@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}{{ title }} - سامانه پایش هوشمند{% endblock %}
 {% block content %}
 <style>
@@ -465,7 +466,7 @@
 </div>
 
 {% if attendance_trend %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{% static 'vendor/cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js' %}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   const ctx = document.getElementById('attendanceTrendChart');
