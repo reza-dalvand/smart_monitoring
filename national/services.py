@@ -478,7 +478,7 @@ class NationalAnalyticsService:
     def get_schools_list(scope, province_id=None, district_id=None) -> List[Dict]:
         schools = School.objects.filter(is_active=True).select_related(
             'district', 'district__province'
-        ).annotate(classrooms_count=Count('classrooms', distinct=True))
+        )
         if scope == 'province' and province_id:
             schools = schools.filter(district__province_id=province_id)
         if district_id:

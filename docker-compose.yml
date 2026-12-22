@@ -15,8 +15,7 @@ services:
       - ./models:/app/models
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8010/healthz', timeout=5)"]
-      interval: 30s
+      test: ["CMD", "python", "-c", "import urllib.request as u; r=u.Request('http://127.0.0.1:8010/healthz', headers={'Host':'school.rezadalvand.ir','X-Forwarded-Proto':'https'}); u.urlopen(r, timeout=5)"]      interval: 30s
       timeout: 10s
       retries: 5
       start_period: 60s

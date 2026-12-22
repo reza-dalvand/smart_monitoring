@@ -48,7 +48,6 @@ class AttendanceFaceVerificationService:
     def __init__(self, face_service=None):
         self.face_service = face_service or FaceRecognitionService.get_instance()
 
-    @transaction.atomic
     def verify_attendance(
         self,
         student,
@@ -289,48 +288,28 @@ class AttendanceFaceVerificationService:
     # ------------------------------------------------------------------
     # Persistence helpers
     # ------------------------------------------------------------------
-    def _register_failure(
-        self,
-        student,
-        attendance_request,
-        response,
-        code,
-        message,
-        liveness_status,
-        session=None,
-        challenge_result=None,
-        processing_time_ms=None,
-    ):
-        response.register_face_verification(
-        face_status=FaceStatus.FAILED,
-        similarity_score=None,
-        liveness_status=liveness_status,
-        failure_reason=code,
-        increment_attempt=True,
-        )
-        self._log_verification(
-            student=student,
-            attendance_request=attendance_request,
-            status='failed',
-            similarity_score=None,
-            liveness_passed=(liveness_status == LivenessStatus.PASSED),
-            liveness_confidence=None,
-            total_frames=0,
-            valid_frames=0,
-            failure_reason=code,
-            session=session,
-            challenge_result=challenge_result,
-            processing_time_ms=processing_time_ms,
-        )
-        logger.info(
-            'verification_failed student_id=%s attendance_request_id=%s code=%s message=%s',
-            student.id,
-            attendance_request.id,
-            code,
-            message,
-        )
+    def _register_failure(self, student, attendance_request, response, code, message,
+                          liveness_status, session=None, challenge_result=None,
+                          processing_time_ms=None):
+        with transaction.atomic():
+            response.register_face_verification(
+                face_status=FaceStatus.FAILED, similarity_score=None,
+                liveness_status=liveness_status, failure_reason=code,
+                increment_attempt=True,
+            )
+            self._log_verification(
+                student=student, attendance_request=attendance_request,
+                status='failed', similarity_score=None,
+                liveness_passed=(liveness_status == LivenessStatus.PASSED),
+                liveness_confidence=None, total_frames=0, valid_frames=0,
+                failure_reason=code, session=session,
+                challenge_result=challenge_result,
+                processing_time_ms=processing_time_ms,
+            )
+        logger.info('verification_failed student_id=%s attendance_request_id=%s code=%s message=%s',
+                    student.id, attendance_request.id, code, message)
 
-
+        
     def _log_verification(
         self,
         student,
