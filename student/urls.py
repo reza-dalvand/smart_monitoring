@@ -49,4 +49,5 @@ urlpatterns = [
 
     # Virtual Classes
     path('virtual/', views.student_virtual_classes, name='virtual_classes'),
+    
 ]

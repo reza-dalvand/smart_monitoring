@@ -61,4 +61,5 @@ urlpatterns = [
     path('assistant/students/<int:student_id>/status/', views.assistant_student_status, name='assistant_student_status'),
     path('assistant/classes/<int:classroom_id>/toggle/', views.assistant_class_toggle_status, name='assistant_class_toggle_status'),
     path('assistant/followups/<int:case_id>/resolve/', views.assistant_followup_resolve, name='assistant_followup_resolve'),
+    path('assistant/absences/', views.assistant_absences_today, name='assistant_absences'), 
 ]

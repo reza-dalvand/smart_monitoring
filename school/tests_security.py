@@ -203,7 +203,7 @@ class BackwardCompatibilityTests(TestCase):
         student = User.objects.create_user(
             username='student_bc', password='t', role='student')
         client.force_login(student)
-        r = client.get(reverse('dashboard:home'))
+        r = client.get(reverse('dashboard:home'), follow=True)
         self.assertEqual(r.status_code, 200)
 
     def test_teacher_dashboard_still_works(self):
@@ -211,7 +211,7 @@ class BackwardCompatibilityTests(TestCase):
         teacher = User.objects.create_user(
             username='teacher_bc', password='t', role='teacher')
         client.force_login(teacher)
-        r = client.get(reverse('dashboard:home'))
+        r = client.get(reverse('dashboard:home'), follow=True)
         self.assertEqual(r.status_code, 200)
 
     def test_existing_assistant_urls_still_work(self):

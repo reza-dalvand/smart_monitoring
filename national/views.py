@@ -111,7 +111,7 @@ def district_detail(request, district_id):
     district = get_object_or_404(District, id=district_id, is_active=True)
     schools = School.objects.filter(
         district=district, is_active=True
-    ).annotate(classrooms_count=Count('classrooms', distinct=True))
+    ).annotate(classrooms_total=Count('classrooms', distinct=True))
     AuditService.log(request, 'view_district', 'district', district_id,
                      f'{district.province.name} - {district.name}')
     context = {

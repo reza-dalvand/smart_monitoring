@@ -121,10 +121,6 @@
             <div class="menu-item-icon"><i class="bi bi-question-circle-fill"></i></div>
             <span class="menu-item-text">سوالات</span>
         </a>
-        <a href="{% url 'student:assessments' %}" class="menu-item {% if 'assessment' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-clipboard-check-fill"></i></div>
-            <span class="menu-item-text">ارزیابی‌ها</span>
-        </a>
         <a href="{% url 'student:homeworks' %}" class="menu-item {% if 'homework' in request.resolver_match.url_name %}active{% endif %}">
             <div class="menu-item-icon"><i class="bi bi-journal-text-fill"></i></div>
             <span class="menu-item-text">تکالیف</span>
@@ -234,7 +230,7 @@
             <div class="menu-item-icon"><i class="bi bi-journal-bookmark-fill"></i></div>
             <span class="menu-item-text">کلاس‌ها</span>
         </a>
-        <a href="{% url 'school:assistant_schedule_builder' %}" class="menu-item {% if 'assistant_schedule' in request.resolver_match.url_name %}active{% endif %}">
+        <a href="{% url 'school:assistant_schedule' %}" class="menu-item {% if 'assistant_schedule' in request.resolver_match.url_name %}active{% endif %}">
             <div class="menu-item-icon"><i class="bi bi-calendar-week-fill"></i></div>
             <span class="menu-item-text">برنامه هفتگی</span>
         </a>

@@ -1465,7 +1465,7 @@ def assistant_schedule_copy(request):
                 )
                 copied_count += 1
             messages.success(request, f'{copied_count} جلسه کپی شد.')
-            return redirect('school:assistant_schedule_builder')
+            return redirect('school:assistant_schedule')
     else:
         form = CopyScheduleForm()
 

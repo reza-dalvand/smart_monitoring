@@ -1,0 +1,32 @@
+{% extends 'school/base_school.html' %}
+{% block school_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">غیبت‌های امروز</h4>
+    <span class="badge bg-danger">{{ total_absences }} مورد</span>
+</div>
+{% if absences_with_parent %}
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr><th>دانش‌آموز</th><th>کلاس</th><th>نام پدر</th><th>تماس والدین</th></tr>
+        </thead>
+        <tbody>
+        {% for item in absences_with_parent %}
+            <tr>
+                <td>{{ item.record.student.get_full_name|default:item.record.student.username }}</td>
+                <td>{{ item.record.attendance_check.session.classroom.name }}</td>
+                <td>{{ item.parent_name|default:"—" }}</td>
+                <td>
+                    {% if item.parent_phone %}
+                        <a href="tel:{{ item.parent_phone }}" dir="ltr">{{ item.parent_phone }}</a>
+                    {% else %}—{% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-success">امروز غیبتی ثبت نشده است.</div>
+{% endif %}
+{% endblock %}

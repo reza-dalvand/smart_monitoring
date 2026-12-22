@@ -41,7 +41,8 @@ class BuilderBase(TestCase):
 
     def settings_post(self, **over):
         data = {'title': 'آزمون تست', 'duration_minutes': '30',
-                'total_score': '20', 'max_attempts': '1'}
+                'total_score': '20', 'max_attempts': '1',
+                'max_allowed_exits': '3', 'exit_flag_threshold': '5'}
         data.update(over)
         return data
 

@@ -257,9 +257,6 @@
         <a href="{% url 'student:questions' %}" class="s-sidebar-item {% if 'question' in request.resolver_match.url_name %}active{% endif %}">
             <i class="bi bi-question-circle-fill"></i> سوالات
         </a>
-        <a href="{% url 'student:assessments' %}" class="s-sidebar-item {% if 'assessment' in request.resolver_match.url_name %}active{% endif %}">
-            <i class="bi bi-clipboard-check-fill"></i> ارزیابی‌ها
-        </a>
         <a href="{% url 'student:homeworks' %}" class="s-sidebar-item {% if 'homework' in request.resolver_match.url_name %}active{% endif %}">
             <i class="bi bi-journal-text-fill"></i> تکالیف
         </a>

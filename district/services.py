@@ -484,7 +484,7 @@ class DistrictAnalyticsService:
     def get_schools_list(self, school_id=None) -> List[Dict]:
         schools = self.scope.filter_schools().filter(is_active=True).select_related(
             'district', 'district__province'
-        ).annotate(classrooms_count=Count('classrooms', distinct=True))
+        ).annotate(classrooms_total=Count('classrooms', distinct=True))
         if school_id:
             schools = schools.filter(id=school_id)
 
@@ -499,7 +499,7 @@ class DistrictAnalyticsService:
                 'district': school.district.name,
                 'province': school.district.province.name,
                 'school_type': school.get_school_type_display(),
-                'classrooms_count': school.classrooms_count,
+                'classrooms_count': school.classrooms_total,
                 'attendance_rate': NationalAnalyticsService._safe_rate(present_a, total_a),
             })
         return result
