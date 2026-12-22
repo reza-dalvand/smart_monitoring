@@ -56,10 +56,11 @@ jobs:
 
       - name: Sync code to /opt/smart-monitoring
         run: |
-          rsync -a --delete \
+          rsync -a --delete --no-owner --no-group \
             --exclude '.git' --exclude '.env' \
             --exclude 'data/' --exclude 'media/' --exclude 'staticfiles/' \
             --exclude 'models/' --exclude 'certbot-www/' \
+            --exclude 'actions-runner/' \
             "$GITHUB_WORKSPACE/" /opt/smart-monitoring/
 
       - name: Build and restart
