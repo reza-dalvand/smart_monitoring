@@ -1,7 +1,7 @@
 """ایجاد مدیر مدرسه با انتصاب"""
 from django.core.management.base import BaseCommand
 from django.contrib.auth import get_user_model
-from national.models import School
+from school.models import School
 from school.models import SchoolStaffAssignment, SchoolSettings
 from school.constants import StaffRole
 

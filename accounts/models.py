@@ -13,33 +13,8 @@ class User(AbstractUser):
     ROLE_CHOICES = (
         ('student', 'دانش آموز'),
         ('teacher', 'معلم'),
-        ('assistant', 'معاون'),
-        ('principal', 'مدیر مدرسه'),
-        ('district_admin', 'مسئول منطقه'),
-        ('county_admin', 'مسئول شهرستان'),
-        ('province_admin', 'مسئول استان'),
-        ('country_admin', 'مسئول کشور'),
     )
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='student')
-    national_id = models.CharField(
-        max_length=10, unique=True, null=True, blank=True,
-        verbose_name="کد ملی"
-    )
-    province = models.ForeignKey(
-        'national.Province',
-        on_delete=models.SET_NULL,
-        null=True, blank=True,
-        related_name='admin_users',
-        verbose_name="استان اختصاصی (برای مسئول استانی)"
-    )
-    # ✅ فیلد جدید
-    district = models.ForeignKey(
-        'national.District',
-        on_delete=models.SET_NULL,
-        null=True, blank=True,
-        related_name='admin_users',
-        verbose_name="منطقه اختصاصی (برای مسئول منطقه)"
-    )
 
     def __str__(self):
         return f"{self.username} - {self.get_role_display()}"

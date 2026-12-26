@@ -3,7 +3,7 @@ from django.test import TestCase, Client
 from django.urls import reverse
 from django.contrib.auth import get_user_model
 
-from national.models import Province, District, School
+from school.models import Province, District, School
 from dashboard.models import Classroom, ClassSession
 from .models import SchoolStaffAssignment, FollowUpCase, SchoolSettings
 from .constants import StaffRole, AssistantType, CaseStatus

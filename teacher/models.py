@@ -683,14 +683,6 @@ class FollowUpSuggestion(models.Model):
         default=FollowUpSuggestionStatus.SUBMITTED,
         verbose_name='وضعیت',
     )
-    # ارجاع به FollowUpCase در صورت تبدیل
-    converted_case = models.ForeignKey(
-        'school.FollowUpCase',
-        on_delete=models.SET_NULL,
-        null=True, blank=True,
-        related_name='teacher_suggestions',
-        verbose_name='پرونده مرتبط',
-    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

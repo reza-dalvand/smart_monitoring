@@ -17,8 +17,8 @@ from dashboard.models import (
     Question, StudentAnswer, WeeklySchedule,
 )
 from face.models import FaceVerificationLog
-from national.models import School
-from national.services import NationalAnalyticsService
+from school.models import School
+from school.services import NationalAnalyticsService
 
 from .scope import SchoolScope
 from .models import (

@@ -15,9 +15,8 @@ class StudentProfileInline(admin.StackedInline):
 
 class CustomUserAdmin(UserAdmin):
     inlines = (StudentProfileInline,)
-    list_display = ('username', 'first_name', 'last_name', 'role',
-                    'national_id', 'province', 'district', 'is_staff')
-    list_filter = ('role', 'is_staff', 'is_active', 'province', 'district')
+    list_display = ('username', 'email', 'first_name', 'last_name', 'role', 'is_active')  # national_id, province, district حذف شدند
+    list_filter = ('is_active', 'is_staff', 'role') 
     search_fields = ('username', 'first_name', 'last_name', 'email', 'national_id')
     fieldsets = UserAdmin.fieldsets + (
         ('اطلاعات اضافی', {

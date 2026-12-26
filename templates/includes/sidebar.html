@@ -1,3 +1,5 @@
+{% load static %}
+
 <div class="sidebar-header">
     <div class="sidebar-user-avatar">
         {{ user.username|first|upper }}
@@ -19,10 +21,10 @@
         </a>
     </div>
 
-    {% if user.role == 'teacher' %}
     <!-- ═══════════════════════════════════════════════ -->
-    <!--  پنل معلم — همه لینک‌ها به /teacher/          -->
+    <!--  پنل معلم                                       -->
     <!-- ═══════════════════════════════════════════════ -->
+    {% if user.role == 'teacher' or user.role == 'TEACHER' %}
     <div class="menu-section">
         <div class="menu-section-title">پنل معلم</div>
         <a href="{% url 'teacher:dashboard' %}" class="menu-item {% if request.resolver_match.url_name == 'dashboard' and request.resolver_match.namespace == 'teacher' %}active{% endif %}">
@@ -33,25 +35,9 @@
             <div class="menu-item-icon"><i class="bi bi-journal-bookmark-fill"></i></div>
             <span class="menu-item-text">کلاس‌های من</span>
         </a>
-        <a href="{% url 'teacher:sessions' %}" class="menu-item {% if 'session' in request.resolver_match.url_name and 'panel' not in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-calendar-event-fill"></i></div>
-            <span class="menu-item-text">جلسات آموزشی</span>
-        </a>
-        <a href="{% url 'teacher:teacher_weekly_schedule' %}" class="menu-item {% if 'weekly_schedule' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-calendar-week-fill"></i></div>
-            <span class="menu-item-text">برنامه هفتگی</span>
-        </a>
-    </div>
-
-    <div class="menu-section">
-        <div class="menu-section-title">آموزشی</div>
         <a href="{% url 'teacher:attendance' %}" class="menu-item {% if 'attendance' in request.resolver_match.url_name %}active{% endif %}">
             <div class="menu-item-icon"><i class="bi bi-person-check-fill"></i></div>
             <span class="menu-item-text">حضور و غیاب</span>
-        </a>
-        <a href="{% url 'teacher:participation' %}" class="menu-item {% if 'participation' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-graph-up"></i></div>
-            <span class="menu-item-text">مشارکت</span>
         </a>
         <a href="{% url 'teacher:questions' %}" class="menu-item {% if 'question' in request.resolver_match.url_name %}active{% endif %}">
             <div class="menu-item-icon"><i class="bi bi-question-circle-fill"></i></div>
@@ -59,87 +45,43 @@
         </a>
         <a href="{% url 'question_bank:list' %}" class="menu-item {% if request.resolver_match.namespace == 'question_bank' %}active{% endif %}">
             <div class="menu-item-icon"><i class="bi bi-collection-fill"></i></div>
-            <span class="menu-item-text">بانک سؤالات</span>
+            <span class="menu-item-text">مدیریت سؤالات</span>
         </a>
-        <a href="{% url 'teacher:assessments' %}" class="menu-item {% if 'assessment' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-clipboard-check-fill"></i></div>
-            <span class="menu-item-text">ارزیابی‌ها</span>
-        </a>
-        <a href="{% url 'teacher:homework' %}" class="menu-item {% if 'homework' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-journal-text-fill"></i></div>
-            <span class="menu-item-text">تکالیف</span>
-        </a>
-    </div>
-
-    <div class="menu-section">
-        <div class="menu-section-title">مدیریت</div>
-        <a href="{% url 'teacher:students' %}" class="menu-item {% if 'students' in request.resolver_match.url_name or 'student_detail' in request.resolver_match.url_name %}active{% endif %}">
+        <a href="{% url 'teacher:students' %}" class="menu-item {% if 'students' in request.resolver_match.url_name %}active{% endif %}">
             <div class="menu-item-icon"><i class="bi bi-people-fill"></i></div>
             <span class="menu-item-text">دانش‌آموزان</span>
         </a>
-        <a href="{% url 'teacher:analytics' %}" class="menu-item {% if 'analytics' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-bar-chart-fill"></i></div>
-            <span class="menu-item-text">تحلیل عملکرد</span>
-        </a>
-        <a href="{% url 'teacher:ai' %}" class="menu-item {% if 'ai' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-robot"></i></div>
-            <span class="menu-item-text">دستیار هوشمند</span>
-        </a>
-        <a href="{% url 'teacher:reports' %}" class="menu-item {% if 'reports' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-file-earmark-bar-graph"></i></div>
-            <span class="menu-item-text">گزارش‌ها</span>
-        </a>
     </div>
 
-    {% elif user.role == 'student' %}
     <!-- ═══════════════════════════════════════════════ -->
-    <!--  پنل دانش‌آموز — همه لینک‌ها به /student/     -->
+    <!--  پنل دانش‌آموز                                   -->
     <!-- ═══════════════════════════════════════════════ -->
+    {% elif user.role == 'student' or user.role == 'STUDENT' %}
     <div class="menu-section">
         <div class="menu-section-title">پنل دانش‌آموز</div>
         <a href="{% url 'student:dashboard' %}" class="menu-item {% if request.resolver_match.url_name == 'dashboard' and request.resolver_match.namespace == 'student' %}active{% endif %}">
             <div class="menu-item-icon"><i class="bi bi-speedometer2"></i></div>
             <span class="menu-item-text">داشبورد</span>
         </a>
-        <a href="{% url 'student:schedule' %}" class="menu-item {% if 'schedule' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-calendar-week-fill"></i></div>
-            <span class="menu-item-text">برنامه هفتگی</span>
-        </a>
-        <a href="{% url 'student:classes' %}" class="menu-item {% if 'classes' in request.resolver_match.url_name or 'class_detail' in request.resolver_match.url_name %}active{% endif %}">
+        <a href="{% url 'student:classes' %}" class="menu-item {% if 'classes' in request.resolver_match.url_name %}active{% endif %}">
             <div class="menu-item-icon"><i class="bi bi-journal-bookmark-fill"></i></div>
             <span class="menu-item-text">کلاس‌های من</span>
-        </a>
-        <a href="{% url 'exam:my_exams' %}" class="menu-item {% if request.resolver_match.namespace == 'exam' %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-clipboard-check-fill"></i></div>
-            <span class="menu-item-text">آزمون‌های من</span>
         </a>
         <a href="{% url 'student:attendance' %}" class="menu-item {% if 'attendance' in request.resolver_match.url_name %}active{% endif %}">
             <div class="menu-item-icon"><i class="bi bi-person-check-fill"></i></div>
             <span class="menu-item-text">حضور و غیاب</span>
         </a>
-        <a href="{% url 'student:questions' %}" class="menu-item {% if 'questions' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-question-circle-fill"></i></div>
-            <span class="menu-item-text">سوالات</span>
-        </a>
-        <a href="{% url 'student:homeworks' %}" class="menu-item {% if 'homework' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-journal-text-fill"></i></div>
-            <span class="menu-item-text">تکالیف</span>
-        </a>
-        <a href="{% url 'student:feedback' %}" class="menu-item {% if 'feedback' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-chat-heart-fill"></i></div>
-            <span class="menu-item-text">بازخوردها</span>
-        </a>
-        <a href="{% url 'student:status' %}" class="menu-item {% if 'status' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-graph-up"></i></div>
-            <span class="menu-item-text">وضعیت آموزشی</span>
-        </a>
-        <a href="{% url 'student:requests' %}" class="menu-item {% if 'request' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-envelope-paper-fill"></i></div>
-            <span class="menu-item-text">درخواست‌های من</span>
-        </a>
         <a href="{% url 'student:face' %}" class="menu-item {% if 'face' in request.resolver_match.url_name %}active{% endif %}">
             <div class="menu-item-icon"><i class="bi bi-person-badge-fill"></i></div>
             <span class="menu-item-text">احراز هویت چهره</span>
+        </a>
+        <a href="{% url 'exam:my_exams' %}" class="menu-item {% if request.resolver_match.namespace == 'exam' %}active{% endif %}">
+            <div class="menu-item-icon"><i class="bi bi-clipboard-check-fill"></i></div>
+            <span class="menu-item-text">آزمون‌های من</span>
+        </a>
+        <a href="{% url 'student:questions' %}" class="menu-item {% if 'questions' in request.resolver_match.url_name %}active{% endif %}">
+            <div class="menu-item-icon"><i class="bi bi-question-circle-fill"></i></div>
+            <span class="menu-item-text">سوالات</span>
         </a>
         <a href="{% url 'student:profile' %}" class="menu-item {% if 'profile' in request.resolver_match.url_name %}active{% endif %}">
             <div class="menu-item-icon"><i class="bi bi-person-fill"></i></div>
@@ -147,231 +89,21 @@
         </a>
     </div>
 
-    {% elif user.role == 'principal' %}
     <!-- ═══════════════════════════════════════════════ -->
-    <!--  پنل مدیر مدرسه — همه لینک‌ها به /school/     -->
+    <!--  پنل سوپریوزر (فقط لینک به پنل ادمین جنگو)      -->
     <!-- ═══════════════════════════════════════════════ -->
-    <div class="menu-section">
-        <div class="menu-section-title">پنل مدیریت مدرسه</div>
-        <a href="{% url 'school:principal_dashboard' %}" class="menu-item {% if request.resolver_match.url_name == 'principal_dashboard' %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-speedometer2"></i></div>
-            <span class="menu-item-text">داشبورد</span>
-        </a>
-        <a href="{% url 'school:principal_students' %}" class="menu-item {% if 'principal_student' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-people-fill"></i></div>
-            <span class="menu-item-text">دانش‌آموزان</span>
-        </a>
-        <a href="{% url 'school:principal_teachers' %}" class="menu-item {% if 'principal_teacher' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-person-workspace"></i></div>
-            <span class="menu-item-text">معلمان</span>
-        </a>
-        <a href="{% url 'school:principal_classes' %}" class="menu-item {% if 'principal_class' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-journal-bookmark-fill"></i></div>
-            <span class="menu-item-text">کلاس‌ها</span>
-        </a>
-        <a href="{% url 'school:principal_attendance' %}" class="menu-item {% if 'principal_attendance' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-person-check-fill"></i></div>
-            <span class="menu-item-text">حضور و غیاب</span>
-        </a>
-        <a href="{% url 'school:principal_followups' %}" class="menu-item {% if 'principal_followup' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-folder-fill"></i></div>
-            <span class="menu-item-text">پیگیری‌ها</span>
-        </a>
-        <a href="{% url 'school:principal_assistants' %}" class="menu-item {% if 'principal_assistant' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-person-badge-fill"></i></div>
-            <span class="menu-item-text">معاونان</span>
-        </a>
-        <a href="{% url 'school:principal_alerts' %}" class="menu-item {% if 'principal_alerts' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
-            <span class="menu-item-text">هشدارها</span>
-        </a>
-        <a href="{% url 'school:principal_reports' %}" class="menu-item {% if 'principal_reports' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-file-earmark-bar-graph"></i></div>
-            <span class="menu-item-text">گزارش‌ها</span>
-        </a>
-        <a href="{% url 'school:principal_settings' %}" class="menu-item {% if 'principal_settings' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-gear-fill"></i></div>
-            <span class="menu-item-text">تنظیمات</span>
-        </a>
-        <a href="{% url 'school:principal_audit_log' %}" class="menu-item {% if 'principal_audit_log' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-clock-history"></i></div>
-            <span class="menu-item-text">لاگ فعالیت</span>
-        </a>
-    </div>
-
-    {% elif user.role == 'assistant' %}
-    <!-- ═══════════════════════════════════════════════ -->
-    <!--  پنل معاون — همه لینک‌ها به /school/          -->
-    <!-- ═══════════════════════════════════════════════ -->
-    {% with atypes=request.school_scope.assistant_types %}
-    <div class="menu-section">
-        <div class="menu-section-title">
-            پنل معاون
-            {% if 'EDUCATIONAL' in atypes %}(آموزشی){% elif 'EXECUTIVE' in atypes %}(اجرایی){% else %}(عمومی){% endif %}
-        </div>
-        <a href="{% url 'school:assistant_dashboard' %}" class="menu-item {% if request.resolver_match.url_name == 'assistant_dashboard' %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-lightning-fill"></i></div>
-            <span class="menu-item-text">داشبورد عملیاتی</span>
-        </a>
-        <a href="{% url 'school:assistant_absences' %}" class="menu-item {% if 'assistant_absences' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-person-x-fill"></i></div>
-            <span class="menu-item-text">غیبت‌های امروز</span>
-        </a>
-    </div>
-
-    {% if 'EDUCATIONAL' in atypes or 'GENERAL' in atypes %}
-    <div class="menu-section">
-        <div class="menu-section-title">مدیریت آموزشی</div>
-        <a href="{% url 'school:assistant_students' %}" class="menu-item {% if 'assistant_student' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-people-fill"></i></div>
-            <span class="menu-item-text">دانش‌آموزان</span>
-        </a>
-        <a href="{% url 'school:assistant_classes' %}" class="menu-item {% if 'assistant_class' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-journal-bookmark-fill"></i></div>
-            <span class="menu-item-text">کلاس‌ها</span>
-        </a>
-        <a href="{% url 'school:assistant_schedule' %}" class="menu-item {% if 'assistant_schedule' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-calendar-week-fill"></i></div>
-            <span class="menu-item-text">برنامه هفتگی</span>
-        </a>
-    </div>
-    {% endif %}
-
-    {% if 'EXECUTIVE' in atypes or 'GENERAL' in atypes %}
-    <div class="menu-section">
-        <div class="menu-section-title">عملیات اجرایی</div>
-        <a href="{% url 'school:assistant_attendance' %}" class="menu-item {% if 'assistant_attendance' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-person-check-fill"></i></div>
-            <span class="menu-item-text">حضور و غیاب</span>
-            {% if request.school_scope.active_school_id %}
-            <span class="menu-badge" id="absence-badge">!</span>
-            {% endif %}
-        </a>
-        <a href="{% url 'school:assistant_followups' %}" class="menu-item {% if 'assistant_followup' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-folder-fill"></i></div>
-            <span class="menu-item-text">پرونده‌های پیگیری</span>
-        </a>
-    </div>
-    {% endif %}
-
-    <div class="menu-section">
-        <div class="menu-section-title">گزارشات</div>
-        <a href="{% url 'school:assistant_reports' %}" class="menu-item {% if 'assistant_reports' in request.resolver_match.url_name %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-file-earmark-bar-graph"></i></div>
-            <span class="menu-item-text">گزارش‌های عملیاتی</span>
-        </a>
-    </div>
-    {% endwith %}
-
-    {% elif user.role == 'province_admin' %}
-    <!-- ═══════════════════════════════════════════════ -->
-    <!--  پنل استانی                                     -->
-    <!-- ═══════════════════════════════════════════════ -->
-    <div class="menu-section">
-        <div class="menu-section-title">پنل استانی</div>
-        <a href="{% url 'province:dashboard' %}"
-            class="menu-item {% if request.resolver_match.url_name == 'dashboard' and 'province' in request.resolver_match.namespace %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-speedometer2"></i></div>
-            <span class="menu-item-text">داشبورد استان</span>
-        </a>
-        <a href="{% url 'province:reports' %}"
-            class="menu-item {% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-file-earmark-bar-graph"></i></div>
-            <span class="menu-item-text">گزارشات</span>
-        </a>
-        <a href="{% url 'province:district_admins' %}"
-            class="menu-item {% if request.resolver_match.url_name == 'district_admins' %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-people-fill"></i></div>
-            <span class="menu-item-text">مسئولان مناطق</span>
-        </a>
-        <a href="{% url 'province:settings' %}"
-            class="menu-item {% if request.resolver_match.url_name == 'settings' %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-gear-fill"></i></div>
-            <span class="menu-item-text">تنظیمات استانی</span>
-        </a>
-        <a href="{% url 'province:audit_log' %}"
-            class="menu-item {% if request.resolver_match.url_name == 'audit_log' %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-clock-history"></i></div>
-            <span class="menu-item-text">گزارش فعالیت‌ها</span>
-        </a>
-    </div>
-
-    {% elif user.role == 'district_admin' %}
-    <!-- ═══════════════════════════════════════════════ -->
-    <!--  پنل منطقه                                      -->
-    <!-- ═══════════════════════════════════════════════ -->
-    <div class="menu-section">
-        <div class="menu-section-title">پنل منطقه</div>
-        <a href="{% url 'district:dashboard' %}"
-            class="menu-item {% if request.resolver_match.url_name == 'dashboard' and 'district' in request.resolver_match.namespace %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-speedometer2"></i></div>
-            <span class="menu-item-text">داشبورد منطقه</span>
-        </a>
-        <a href="{% url 'district:schools' %}"
-            class="menu-item {% if request.resolver_match.url_name == 'schools' %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-building"></i></div>
-            <span class="menu-item-text">مدارس</span>
-        </a>
-        <a href="{% url 'district:reports' %}"
-            class="menu-item {% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-file-earmark-bar-graph"></i></div>
-            <span class="menu-item-text">گزارش‌ها</span>
-        </a>
-        <a href="{% url 'district:alerts' %}"
-            class="menu-item {% if request.resolver_match.url_name == 'alerts' %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
-            <span class="menu-item-text">هشدارها</span>
-        </a>
-    </div>
-    <div class="menu-section">
-        <div class="menu-section-title">مدیریت</div>
-        <a href="{% url 'district:school_admins' %}"
-            class="menu-item {% if request.resolver_match.url_name == 'school_admins' %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-people-fill"></i></div>
-            <span class="menu-item-text">مدیران مدارس</span>
-        </a>
-        <a href="{% url 'district:settings' %}"
-            class="menu-item {% if request.resolver_match.url_name == 'settings' %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-gear-fill"></i></div>
-            <span class="menu-item-text">تنظیمات منطقه</span>
-        </a>
-        <a href="{% url 'district:audit_log' %}"
-            class="menu-item {% if request.resolver_match.url_name == 'audit_log' %}active{% endif %}">
-            <div class="menu-item-icon"><i class="bi bi-clock-history"></i></div>
-            <span class="menu-item-text">گزارش فعالیت‌ها</span>
-        </a>
-    </div>
-
-    {% else %}
-    <!-- ═══════════════════════════════════════════════ -->
-    <!--  مدیر سیستم                                     -->
-    <!-- ═══════════════════════════════════════════════ -->
+    {% elif user.is_superuser %}
     <div class="menu-section">
         <div class="menu-section-title">مدیریت سیستم</div>
-        <a href="#" class="menu-item">
-            <div class="menu-item-icon">
-                <i class="bi bi-people-fill"></i>
-            </div>
-            <span class="menu-item-text">مدیریت کاربران</span>
+        <a href="{% url 'admin:index' %}" class="menu-item">
+            <div class="menu-item-icon"><i class="bi bi-shield-lock-fill"></i></div>
+            <span class="menu-item-text">پنل مدیریت (Admin)</span>
         </a>
-        <a href="#" class="menu-item">
-            <div class="menu-item-icon">
-                <i class="bi bi-building"></i>
-            </div>
-            <span class="menu-item-text">مدیریت مدارس</span>
-        </a>
-        <a href="#" class="menu-item">
-            <div class="menu-item-icon">
-                <i class="bi bi-bar-chart-line-fill"></i>
-            </div>
-            <span class="menu-item-text">گزارشات جامع</span>
-        </a>
-        <a href="#" class="menu-item">
-            <div class="menu-item-icon">
-                <i class="bi bi-gear-fill"></i>
-            </div>
-            <span class="menu-item-text">تنظیمات سیستم</span>
+        <a href="{% url 'dashboard:home' %}" class="menu-item">
+            <div class="menu-item-icon"><i class="bi bi-arrow-right-circle"></i></div>
+            <span class="menu-item-text">بازگشت به سامانه</span>
         </a>
     </div>
+
     {% endif %}
 </nav>

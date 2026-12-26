@@ -3,7 +3,7 @@ from django import forms
 from django.forms import inlineformset_factory
 
 from dashboard.models import Classroom
-from national.models import School
+from school.models import School
 from .constants import (
     QuestionType, BankDifficulty, BankQuestionStatus,
     BankQuestionVisibility, BookField, MCQ_OPTION_COUNT,

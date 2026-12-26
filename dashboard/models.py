@@ -59,7 +59,7 @@ class Classroom(models.Model):
     )
 
     school = models.ForeignKey(
-        'national.School',
+        'school.School',
         on_delete=models.SET_NULL,
         null=True,
         blank=True,

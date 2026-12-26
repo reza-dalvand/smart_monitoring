@@ -28,9 +28,6 @@ INSTALLED_APPS = [
     'student.apps.StudentConfig',
     'school.apps.SchoolConfig',
     'face.apps.FaceConfig',
-    'national.apps.NationalConfig',
-    'province.apps.ProvinceConfig',
-    'district.apps.DistrictConfig',
     'question_bank.apps.QuestionBankConfig',
     'exam.apps.ExamConfig',
 

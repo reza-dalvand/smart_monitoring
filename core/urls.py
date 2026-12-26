@@ -14,9 +14,6 @@ urlpatterns = [
     path('student/', include('student.urls', namespace='student')),
     path('school/', include('school.urls', namespace='school')),
     path('face/', include('face.urls', namespace='face')),
-    path('national/', include('national.urls', namespace='national')),
-    path('province/', include('province.urls', namespace='province')),
-    path('district/', include('district.urls', namespace='district')),
     path('question-bank/', include('question_bank.urls', namespace='question_bank')),
     path('exam/', include('exam.urls', namespace='exam')),
 ]

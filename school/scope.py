@@ -6,7 +6,7 @@
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 
-from national.models import School
+from school.models import School
 from dashboard.models import Classroom, ClassSession
 from accounts.models import User
 from .models import SchoolStaffAssignment

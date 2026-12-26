@@ -1,7 +1,7 @@
 """ایجاد داده‌های نمونه برای پنل مدرسه"""
 from django.core.management.base import BaseCommand
 from django.contrib.auth import get_user_model
-from national.models import Province, District, School
+from school.models import Province, District, School
 from dashboard.models import Classroom
 from school.models import SchoolStaffAssignment, SchoolSettings
 from school.constants import StaffRole, AssistantType

@@ -19,7 +19,7 @@ from .constants import (
 class CurriculumBook(models.Model):
     """درس (کتاب تخصصی) — متعلق به یک مدرسه و رشته."""
     school = models.ForeignKey(
-        'national.School', on_delete=models.SET_NULL,
+        'school.School', on_delete=models.SET_NULL,
         null=True, blank=True, related_name='curriculum_books',
         verbose_name='مدرسه',
     )
