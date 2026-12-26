@@ -1,7 +1,3 @@
-"""
-دکوراتورهای دسترسی معلم.
-الگوی مشابه: district/decorators.py, school/decorators.py
-"""
 from functools import wraps
 from django.shortcuts import redirect
 from django.contrib import messages

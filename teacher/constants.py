@@ -136,7 +136,6 @@ class FollowUpSuggestionStatus:
     """وضعیت پیشنهاد پیگیری معلم"""
     SUBMITTED = 'submitted'
     REVIEWED = 'reviewed'
-    CONVERTED = 'converted'  # تبدیل به FollowUpCase شده
     REJECTED = 'rejected'
 
     CHOICES = (

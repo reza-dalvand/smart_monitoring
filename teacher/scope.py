@@ -1,10 +1,3 @@
-"""
-هسته اجبار محدوده (Scope Enforcement) برای معلم.
-الگوی مشابه: district/scope.py, school/scope.py
-
-هیچ ویو یا سرویسی نباید بدون عبور از این لایه
-به داده‌های آموزشی دسترسی پیدا کند.
-"""
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.db.models import Q

@@ -17,10 +17,10 @@ class CustomUserAdmin(UserAdmin):
     inlines = (StudentProfileInline,)
     list_display = ('username', 'email', 'first_name', 'last_name', 'role', 'is_active')  # national_id, province, district حذف شدند
     list_filter = ('is_active', 'is_staff', 'role') 
-    search_fields = ('username', 'first_name', 'last_name', 'email', 'national_id')
+    search_fields = ('username', 'first_name', 'last_name', 'email')
     fieldsets = UserAdmin.fieldsets + (
         ('اطلاعات اضافی', {
-            'fields': ('role', 'national_id', 'province', 'district'),
+            'fields': ('role'),
         }),
     )
 

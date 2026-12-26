@@ -30,7 +30,6 @@ urlpatterns = [
     path('teacher/requests/<int:request_id>/finish/', views.teacher_finish_request, name='teacher_finish_request'),
 
     # هوش مصنوعی و بانک سوال معلم
-    path('teacher/ai/new/', views.teacher_ai_new, name='teacher_ai_new'),
     path('teacher/questions/', views.teacher_question_bank, name='teacher_question_bank'),
     path('teacher/questions/create/', views.teacher_question_manual_create, name='teacher_question_manual_create'),
 

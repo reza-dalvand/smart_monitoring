@@ -12,7 +12,6 @@ urlpatterns = [
     path('accounts/', include('accounts.urls', namespace='accounts')),
     path('teacher/', include('teacher.urls', namespace='teacher')),
     path('student/', include('student.urls', namespace='student')),
-    path('school/', include('school.urls', namespace='school')),
     path('face/', include('face.urls', namespace='face')),
     path('question-bank/', include('question_bank.urls', namespace='question_bank')),
     path('exam/', include('exam.urls', namespace='exam')),

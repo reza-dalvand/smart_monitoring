@@ -223,12 +223,6 @@ def teacher_finish_request(request, request_id):
     return redirect('dashboard:teacher_request_results', request_id=attendance_request.id)
 
 
-# ========== بخش هوش مصنوعی و بانک سوال معلم ==========
-@teacher_required
-def teacher_ai_new(request):
-    # (منطق تولید سوال با هوش مصنوعی - همانند قبل)
-    pass # برای خلاصه شدن کد، منطق قبلی را اینجا قرار دهید
-
 @teacher_required
 def teacher_question_bank(request):
     questions = Question.objects.filter(classroom__teacher=request.user).select_related('classroom').order_by('-created_at')
