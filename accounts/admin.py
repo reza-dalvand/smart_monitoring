@@ -20,7 +20,7 @@ class CustomUserAdmin(UserAdmin):
     search_fields = ('username', 'first_name', 'last_name', 'email')
     fieldsets = UserAdmin.fieldsets + (
         ('اطلاعات اضافی', {
-            'fields': ('role'),
+            'fields': ('role',),
         }),
     )
 
