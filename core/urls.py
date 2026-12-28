@@ -1,21 +1,12 @@
 from django.contrib import admin
-from django.urls import path, include
-from django.conf import settings
-from django.conf.urls.static import static
 from django.http import HttpResponse
-
+from django.urls import include, path
 
 urlpatterns = [
-    path('healthz', lambda request: HttpResponse('ok')),
-    path('admin/', admin.site.urls),
-    path('', include('dashboard.urls', namespace='dashboard')),
-    path('accounts/', include('accounts.urls', namespace='accounts')),
-    path('teacher/', include('teacher.urls', namespace='teacher')),
-    path('student/', include('student.urls', namespace='student')),
-    path('face/', include('face.urls', namespace='face')),
-    path('question-bank/', include('question_bank.urls', namespace='question_bank')),
-    path('exam/', include('exam.urls', namespace='exam')),
+    path("healthz", lambda request: HttpResponse("ok")),   # قرارداد Smoke test حفظ شد
+    path("admin/", admin.site.urls),                        # فقط superuser عملیاتی
+    path("accounts/", include("accounts.urls", namespace="accounts")),
+    path("manage/", include("accounts.system_urls", namespace="system")),
+    path("", include("dashboard.urls", namespace="dashboard")),
+    # فازهای بعد: classrooms/ assignments/ exams/ attendance/
 ]
-
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

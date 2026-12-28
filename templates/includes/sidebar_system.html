@@ -1,0 +1,21 @@
+<!-- sidebar_system.html -->
+<div class="sidebar-header">
+  <div class="sidebar-user-avatar">{{ user.username|first|upper }}</div>
+  <div class="sidebar-user-info">
+    <h6>{{ user.get_full_name|default:user.username }}</h6>
+    <span class="role-badge">مدیر سیستم</span>
+  </div>
+</div>
+<nav class="sidebar-menu">
+  <div class="menu-section">
+    <div class="menu-section-title">مدیریت</div>
+    <a class="menu-item active" href="{% url 'system:teacher_list' %}">
+      <span class="menu-item-icon"><i class="bi bi-person-badge-fill"></i></span>
+      <span class="menu-item-text">حساب‌های معلمان</span>
+    </a>
+    <a class="menu-item" href="{% url 'accounts:password_change' %}">
+      <span class="menu-item-icon"><i class="bi bi-key-fill"></i></span>
+      <span class="menu-item-text">تغییر رمز عبور</span>
+    </a>
+  </div>
+</nav>

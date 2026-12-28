@@ -5,7 +5,7 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# SECURITY: repo is public — never add pull_request trigger to the deploy job.
+# SECURITY: repo public است — هرگز pull_request trigger اضافه نشود.
 concurrency:
   group: production
   cancel-in-progress: false
@@ -21,27 +21,18 @@ jobs:
     env:
       SECRET_KEY: ci-only-key
       DEBUG: "1"
-      FACE_AI_ENABLED: "0"
-      FACE_AI_MOCK: "1"
+      AI_MOCK: "1"
       GAPGPT_API_KEY: ""
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
+        with: { fetch-depth: 1 }
       - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-          cache: pip
-      - name: Install dependencies
-        run: pip install -r requirements.txt ruff
-      - name: Lint (critical errors only)
-        run: ruff check --select E9,F63,F7,F82 .
-      - name: Django system check
-        run: python manage.py check
-      - name: Missing migrations check
-        run: python manage.py makemigrations --check --dry-run
-      - name: Run tests
-        run: python manage.py test --verbosity 1
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install -r requirements.txt ruff
+      - run: ruff check --select E9,F63,F7,F82 .
+      - run: python manage.py check
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py test --verbosity 1
 
   deploy:
     name: Deploy to production
@@ -51,24 +42,20 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-
+        with: { fetch-depth: 1 }
       - name: Sync code to /opt/smart-monitoring
         run: |
           rsync -a --delete --no-owner --no-group \
-            --exclude '.git' --exclude '.env' \
-            --exclude 'data/' --exclude 'media/' --exclude 'staticfiles/' \
-            --exclude 'models/' --exclude 'certbot-www/' \
-            --exclude 'actions-runner/' \
+            --exclude '.git' --exclude '.env' --exclude '.env.staging' \
+            --exclude 'data/' --exclude 'media/' --exclude 'media-staging/' \
+            --exclude 'staticfiles/' --exclude 'staticfiles-staging/' \
+            --exclude 'certbot-www/' --exclude 'actions-runner/' \
             "$GITHUB_WORKSPACE/" /opt/smart-monitoring/
-
       - name: Build and restart
         run: |
           cd /opt/smart-monitoring
           docker compose build
           docker compose up -d
-
       - name: Smoke test
         run: |
           for i in $(seq 1 12); do
@@ -76,14 +63,10 @@ jobs:
               -H 'Host: school.rezadalvand.ir' \
               -H 'X-Forwarded-Proto: https' \
               http://127.0.0.1:8010/healthz; then
-              echo "Smoke test OK"
-              exit 0
+              echo "Smoke test OK"; exit 0
             fi
             sleep 5
           done
-          echo "Smoke test FAILED — container logs:"
           docker compose -f /opt/smart-monitoring/docker-compose.yml logs --tail=50 web
           exit 1
-
-      - name: Cleanup old images
-        run: docker image prune -f
+      - run: docker image prune -f

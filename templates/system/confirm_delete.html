@@ -1,0 +1,14 @@
+<!-- templates/system/confirm_delete.html -->
+{% extends 'base.html' %}
+{% block title %}حذف معلم{% endblock %}
+{% block content %}
+<div class="card card-panel mx-auto" style="max-width:560px">
+  <h5 class="text-danger"><i class="bi bi-exclamation-triangle-fill"></i> حذف «{{ teacher.get_full_name }}»</h5>
+  <p>حساب غیرفعال و کلاس‌ها بسته می‌شوند؛ <strong>سوابق آزمون، تکلیف و دانش‌آموزان حفظ می‌شود.</strong>
+     دانش‌آموزان تا زمان «آزادسازی» در وضعیت معلق می‌مانند.</p>
+  <form method="post">{% csrf_token %}
+    <button class="btn btn-danger">تأیید حذف نرم</button>
+    <a class="btn btn-link" href="{% url 'system:teacher_list' %}">انصراف</a>
+  </form>
+</div>
+{% endblock %}

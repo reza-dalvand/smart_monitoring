@@ -1,0 +1,12 @@
+services:
+  web-staging:
+    build: .
+    container_name: sm-web-staging
+    env_file: .env.staging
+    ports:
+      - "127.0.0.1:8011:8010"
+    volumes:
+      - ./data:/app/data
+      - ./media-staging:/app/media
+      - ./staticfiles-staging:/app/staticfiles
+    restart: "no"

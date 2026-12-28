@@ -1,0 +1,49 @@
+<!-- templates/system/teacher_list.html -->
+{% extends 'base.html' %}
+{% block title %}مدیریت معلمان{% endblock %}
+{% block content %}
+<div class="page-breadcrumb">
+  <h1 class="breadcrumb-title"><i class="bi bi-person-badge-fill"></i> حساب‌های معلمان</h1>
+  <a class="btn btn-primary btn-brand" href="{% url 'system:teacher_create' %}"><i class="bi bi-plus-lg"></i> معلم جدید</a>
+</div>
+<div class="card card-panel">
+  <form class="row g-2 mb-3" method="get">
+    <div class="col-8 col-md-4"><input class="form-control" name="q" value="{{ q }}" placeholder="جستجوی نام یا نام کاربری…"></div>
+    <div class="col-auto"><button class="btn btn-outline-primary">جستجو</button></div>
+  </form>
+  <div class="table-responsive">
+    <table class="table table-panel align-middle">
+      <thead><tr><th>نام</th><th>نام کاربری</th><th>وضعیت</th><th>رمز اولیه</th><th class="text-end">عملیات</th></tr></thead>
+      <tbody>
+      {% for t in teachers %}
+        <tr>
+          <td>{{ t.get_full_name|default:"—" }}</td>
+          <td><code>{{ t.username }}</code></td>
+          <td>
+            {% if t.teacher_profile.deleted_at %}<span class="badge bg-secondary">حذف نرم</span>
+            {% elif t.is_active %}<span class="badge bg-success">فعال</span>
+            {% else %}<span class="badge bg-danger">غیرفعال</span>{% endif %}
+          </td>
+          <td>{% if t.teacher_profile.must_change_password %}<span class="badge bg-warning text-dark">در انتظار تغییر</span>{% else %}—{% endif %}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'system:teacher_edit' t.pk %}">ویرایش</a>
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'system:teacher_password' t.pk %}">رمز</a>
+            <form method="post" action="{% url 'system:teacher_toggle' t.pk %}" class="d-inline">{% csrf_token %}
+              <button class="btn btn-sm btn-outline-{% if t.is_active %}warning{% else %}success{% endif %}">
+                {% if t.is_active %}غیرفعال‌سازی{% else %}فعال‌سازی{% endif %}</button></form>
+            {% if t.teacher_profile.deleted_at %}
+              <form method="post" action="{% url 'system:teacher_release' t.pk %}" class="d-inline"
+                    data-confirm="دانش‌آموزان معلق این معلم آزاد شوند؟">{% csrf_token %}
+                <button class="btn btn-sm btn-outline-info">آزادسازی دانش‌آموزان</button></form>
+            {% else %}
+              <a class="btn btn-sm btn-outline-danger" href="{% url 'system:teacher_delete' t.pk %}">حذف</a>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}<tr><td colspan="5" class="text-center text-muted py-4">معلمی ثبت نشده است.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

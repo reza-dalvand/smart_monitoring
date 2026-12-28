@@ -1,0 +1,13 @@
+<!-- templates/accounts/register.html -->
+{% extends 'base_auth.html' %}
+{% load django_bootstrap5 %}
+{% block title %}ثبت‌نام دانش‌آموز{% endblock %}
+{% block content %}
+<h6 class="auth-title">ثبت‌نام دانش‌آموز</h6>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% bootstrap_form form %}
+  <button class="btn btn-primary w-100 btn-brand">ثبت‌نام</button>
+</form>
+<p class="text-center mt-3 mb-0 small">قبلاً ثبت‌نام کرده‌اید؟ <a href="{% url 'accounts:login' %}">وارد شوید</a></p>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% load static %}
+{% load django_bootstrap5 %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ورود — سامانه پایش هوشمند{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap@5.3.3/bootstrap.rtl.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css' %}">
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+</head>
+<body class="auth-body">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="brand-icon"><i class="bi bi-mortarboard-fill"></i></div>
+      <h5>سامانه پایش هوشمند</h5>
+      <small>آزمون، تکلیف و حضور و غیاب</small>
+    </div>
+    {% bootstrap_messages %}
+    {% block content %}{% endblock %}
+  </div>
+  <script src="{% static 'vendor/bootstrap@5.3.3/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>
