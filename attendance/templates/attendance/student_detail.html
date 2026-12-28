@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}{{ req.title }}{% endblock %}
+{% block content %}
+<div class="page-breadcrumb">
+  <h1 class="breadcrumb-title"><i class="bi bi-camera-fill"></i> {{ req.title }}</h1>
+  <a class="btn btn-outline-primary btn-sm" href="{% url 'my_attendance:list' %}">بازگشت</a>
+</div>
+{% if req.description %}<div class="card card-panel mb-3">{{ req.description|linebreaksbr }}</div>{% endif %}
+
+{% if locked %}
+  <div class="alert alert-success">ثبت نهایی انجام شد. دیگر امکان ویرایش شخصی نیست. وضعیت حضور: <strong>{{ submission.get_verdict_display }}</strong></div>
+{% else %}
+  <div class="alert alert-info">تا قبل از ثبت نهایی می‌توانید تصاویر را اضافه/حذف/جایگزین کنید.</div>
+  <div class="card card-panel mb-3">
+    <form method="post" action="{% url 'my_attendance:add' submission.pk %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="mb-2"><label class="form-label">افزودن تصویر (JPG/PNG)</label>
+        <input type="file" name="images" class="form-control" accept="image/jpeg,image/png" multiple></div>
+      <button class="btn btn-primary btn-brand btn-sm">افزودن</button>
+    </form>
+  </div>
+{% endif %}
+
+<div class="card card-panel mb-3">
+  <h6 class="mb-2">تصاویر شما ({{ submission.images.count }})</h6>
+  <div class="row g-2">
+    {% for img in submission.images.all %}
+    <div class="col-6 col-md-3 text-center">
+      <img src="{% url 'my_attendance:image' img.pk %}" class="img-fluid rounded mb-1" alt="">
+      {% if not locked %}
+      <form method="post" action="{% url 'my_attendance:remove' submission.pk img.pk %}">{% csrf_token %}
+        <button class="btn btn-sm btn-outline-danger">حذف</button></form>
+      {% endif %}
+    </div>
+    {% empty %}<p class="text-muted">تصویری ندارید.</p>{% endfor %}
+  </div>
+</div>
+
+{% if not locked %}
+<form method="post" action="{% url 'my_attendance:finalize' submission.pk %}" data-confirm="ثبت نهایی؟ پس از آن امکان ویرایش نیست.">
+  {% csrf_token %}<button class="btn btn-success">ثبت نهایی حضور</button>
+</form>
+{% endif %}
+{% endblock %}

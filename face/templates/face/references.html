@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}عکس‌های مرجع{% endblock %}
+{% block content %}
+<div class="page-breadcrumb"><h1 class="breadcrumb-title"><i class="bi bi-person-bounding-box"></i> عکس‌های مرجع چهره</h1></div>
+{% if not enabled %}<div class="alert alert-secondary">مقایسهٔ چهره در این سامانه غیرفعال است.</div>{% endif %}
+<div class="card card-panel mb-3">
+  <form method="post" action="{% url 'face:reference_add' %}" enctype="multipart/form-data">{% csrf_token %}
+    <div class="mb-2"><label class="form-label">افزودن عکس مرجع (JPG/PNG)</label>
+      <input type="file" name="images" class="form-control" accept="image/jpeg,image/png" multiple></div>
+    <button class="btn btn-primary btn-brand btn-sm">ثبت</button>
+  </form>
+</div>
+<div class="card card-panel">
+  <div class="row g-2">
+    {% for p in photos %}
+      <div class="col-6 col-md-3"><img src="{% url 'face:image' p.pk %}" class="img-fluid rounded" alt=""></div>
+    {% empty %}<p class="text-muted">عکس مرجعی ندارید.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

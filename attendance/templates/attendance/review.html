@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+{% block title %}بررسی حضور{% endblock %}
+{% block content %}
+<div class="page-breadcrumb">
+  <h1 class="breadcrumb-title"><i class="bi bi-images"></i> {{ submission.student.get_full_name }} — {{ req.title }}</h1>
+  <a class="btn btn-outline-primary btn-sm" href="{% url 'attendance:detail' req.pk %}">بازگشت</a>
+</div>
+<div class="row g-3">
+  <div class="col-12 col-lg-8">
+    <div class="card card-panel">
+      <h6 class="mb-2">تصاویر ارسالی ({{ submission.images.count }})</h6>
+      <div class="row g-2">
+        {% for img in submission.images.all %}
+        <div class="col-6 col-md-4">
+          <a href="{% url 'attendance:image' img.pk %}" target="_blank">
+            <img src="{% url 'attendance:image' img.pk %}" class="img-fluid rounded" alt="{{ img.original_name }}">
+          </a>
+        </div>
+        {% empty %}<p class="text-muted">تصویری ارسال نشده.</p>{% endfor %}
+      </div>
+      <p class="small text-muted mt-2 mb-0">ثبت نهایی: {{ submission.finalized_at|date:"Y/m/d H:i"|default:'—' }} · بازبینی: {{ submission.revision }}</p>
+    </div>
+    {% if face_check %}
+    <div class="card card-panel mt-3">
+      <h6 class="mb-2"><i class="bi bi-person-bounding-box"></i> پیشنهاد face (کمکی)</h6>
+      <p class="small mb-1">وضعیت: {{ face_check.get_status_display }} · امتیاز: {{ face_check.best_score|default:'—' }} · تطبیق: {{ face_check.matched|yesno:'بله,خیر,—' }}</p>
+      <p class="small text-muted mb-0">این فقط پیشنهاد است؛ رأی نهایی با معلم است.</p>
+    </div>
+    {% endif %}
+  </div>
+  <div class="col-12 col-lg-4">
+    <div class="card card-panel mb-3">
+      <h6 class="mb-2">ثبت وضعیت حضور</h6>
+      <form method="post" novalidate>{% csrf_token %}{% bootstrap_form form %}
+        <button class="btn btn-primary btn-brand">ثبت رأی</button>
+      </form>
+    </div>
+    <div class="card card-panel">
+      <h6 class="mb-2">تاریخچه</h6>
+      <ul class="list-unstyled small mb-0">
+        {% for h in history %}<li>{{ h.created_at|date:"m/d H:i" }} — {{ h.get_action_display }}</li>{% empty %}<li class="text-muted">—</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,1097 @@
+{% comment %}
+templates/examinations/student_detail.html
+کارت ورود به جلسه + اتاق آماده‌سازی آزمون دانش‌آموز
+لایهٔ بصریِ اختصاصی این صفحه روی سیستم طراحی مشترک (theme.css) سوار می‌شود.
+{% endcomment %}
+{% extends 'base.html' %}
+{% load static jalali l10n %}
+
+{% block title %}{{ exam.title }} — اتاق آزمون{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   EXAM DETAIL — art direction: «کارت ورود به جلسهٔ مهر و موم‌شده»
+   مرکب ایندیگو + هایلایتر کهربایی + کاغذ سرد
+   ═══════════════════════════════════════════════════════════════ */
+.exd{
+  --ink:#080d24;
+  --indigo:#1a237e; --indigo2:#283593; --indigo3:#3949ab; --violet:#5b4bd6;
+  --amber:#ffc107; --amber2:#ff9800;
+  --teal:#17a2b8; --green:#28a745; --red:#dc3545;
+  --paper:#ffffff; --mist:#f0f2f5; --line:#e3e7f2; --muted:#697089;
+  --ring:0 0 0 3px rgba(26,35,126,.16);
+  --sh1:0 2px 10px rgba(11,16,48,.07);
+  --sh2:0 10px 34px rgba(11,16,48,.12);
+  --sh3:0 26px 70px rgba(11,16,48,.22);
+  padding-bottom:8px;
+}
+.exd *{box-sizing:border-box}
+
+/* ── اسکرول‌بار در زبان بصری خود صفحه ── */
+.exd ::-webkit-scrollbar,
+html:has(.exd)::-webkit-scrollbar{width:11px;height:11px}
+.exd ::-webkit-scrollbar-track,
+html:has(.exd)::-webkit-scrollbar-track{background:#e8ebf5;border-radius:99px}
+.exd ::-webkit-scrollbar-thumb,
+html:has(.exd)::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg,var(--indigo2),var(--violet));
+  border-radius:99px;border:3px solid #e8ebf5}
+.exd ::-webkit-scrollbar-thumb:hover,
+html:has(.exd)::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--indigo),var(--amber2))}
+.exd *{scrollbar-width:thin;scrollbar-color:var(--indigo2) #e8ebf5}
+
+/* ── ورود پلکانی ── */
+.exd-rise{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.3,1),transform .7s cubic-bezier(.2,.7,.3,1)}
+.exd-rise.exd-in{opacity:1;transform:none}
+
+/* ══════════ TICKET / HERO ══════════ */
+.exd-ticket{
+  position:relative;isolation:isolate;overflow:hidden;
+  border-radius:26px;color:#fff;box-shadow:var(--sh3);
+  background:
+    radial-gradient(120% 150% at 88% -20%, rgba(255,193,7,.30) 0%, transparent 46%),
+    radial-gradient(90% 120% at 6% 110%, rgba(23,162,184,.34) 0%, transparent 52%),
+    radial-gradient(110% 130% at 40% 0%, rgba(91,75,214,.55) 0%, transparent 58%),
+    linear-gradient(155deg,#0a1046 0%,#1a237e 42%,#283593 74%,#141a52 100%);
+}
+.exd-ticket::before{ /* دانهٔ کاغذ */
+  content:"";position:absolute;inset:0;z-index:0;opacity:.30;mix-blend-mode:overlay;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='.55'/></svg>");
+}
+.exd-aurora{position:absolute;inset:-30%;z-index:0;pointer-events:none;filter:blur(60px);opacity:.55}
+.exd-aurora i{position:absolute;display:block;border-radius:50%}
+.exd-aurora i:nth-child(1){width:44%;height:44%;right:-6%;top:-10%;background:radial-gradient(circle,rgba(255,193,7,.85),transparent 66%);animation:exdFloat1 19s ease-in-out infinite}
+.exd-aurora i:nth-child(2){width:52%;height:52%;left:-10%;bottom:-16%;background:radial-gradient(circle,rgba(23,162,184,.8),transparent 66%);animation:exdFloat2 24s ease-in-out infinite}
+.exd-aurora i:nth-child(3){width:36%;height:36%;left:34%;top:24%;background:radial-gradient(circle,rgba(126,87,255,.85),transparent 68%);animation:exdFloat3 29s ease-in-out infinite}
+@keyframes exdFloat1{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(-7%,9%,0) scale(1.14)}}
+@keyframes exdFloat2{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(9%,-7%,0) scale(1.1)}}
+@keyframes exdFloat3{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(-9%,-6%,0) scale(.88)}}
+
+.exd-ticket-grid{position:relative;z-index:2;display:grid;grid-template-columns:1fr 300px;gap:0}
+.exd-ticket-main{padding:30px 32px 26px}
+.exd-ticket-stub{
+  position:relative;padding:26px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
+  border-right:2px dashed rgba(255,255,255,.30);
+  backdrop-filter:blur(6px);
+}
+.exd-notch{position:absolute;right:-13px;width:26px;height:26px;border-radius:50%;background:var(--mist);box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+.exd-notch--t{top:-13px}
+.exd-notch--b{bottom:-13px}
+
+.exd-eyebrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.exd-seal{
+  display:inline-flex;align-items:center;gap:7px;font-size:.74rem;font-weight:800;letter-spacing:.4px;
+  padding:6px 13px;border-radius:99px;color:#2b1c00;
+  background:linear-gradient(135deg,#ffd54f,#ffc107 55%,#ff9800);
+  box-shadow:0 6px 18px rgba(255,152,0,.35), inset 0 1px 0 rgba(255,255,255,.6);
+}
+.exd-chip-state{
+  display:inline-flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;
+  padding:6px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.12);backdrop-filter:blur(8px);
+}
+.exd-dot{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 currentColor;animation:exdPulse 2.1s infinite}
+@keyframes exdPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%{box-shadow:0 0 0 9px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.is-live{color:#8ef5b4}.is-soon{color:#ffd76a}.is-over{color:#ffb3bb}
+
+.exd-title{font-size:clamp(1.5rem,3.4vw,2.35rem);font-weight:800;line-height:1.35;margin:0 0 6px;letter-spacing:-.4px;text-wrap:balance}
+.exd-sub{color:rgba(255,255,255,.74);font-size:.92rem;margin:0 0 18px}
+.exd-meta{display:flex;flex-wrap:wrap;gap:10px 26px;margin-bottom:20px}
+.exd-meta div{display:flex;align-items:center;gap:9px;font-size:.88rem;color:rgba(255,255,255,.9)}
+.exd-meta i{color:var(--amber);font-size:1.05rem}
+.exd-meta b{font-weight:700}
+
+.exd-specs{display:flex;flex-wrap:wrap;gap:9px}
+.exd-spec{
+  display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:13px;font-size:.82rem;font-weight:600;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);
+  transition:transform .25s,background .25s,border-color .25s;
+}
+.exd-spec:hover{transform:translateY(-3px);background:rgba(255,255,255,.18);border-color:rgba(255,193,7,.5)}
+.exd-spec i{color:var(--amber)}
+.exd-spec b{font-weight:800}
+
+/* پاسخ‌برگ تزئینی */
+.exd-bubbles{display:flex;gap:6px;margin-top:20px;flex-wrap:wrap}
+.exd-bubbles span{
+  width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.42);
+  transition:background .45s ease,border-color .45s ease,transform .45s ease;
+}
+.exd-bubbles span.on{background:var(--amber);border-color:var(--amber);transform:scale(1.12);box-shadow:0 0 12px rgba(255,193,7,.65)}
+
+/* حلقهٔ شمارش */
+.exd-ringwrap{position:relative;width:186px;height:186px;display:grid;place-items:center}
+.exd-ring{transform:rotate(-90deg);width:186px;height:186px}
+.exd-ring circle{fill:none;stroke-linecap:round}
+.exd-ring .bg{stroke:rgba(255,255,255,.16);stroke-width:11}
+.exd-ring .fg{stroke:url(#exdRingGrad);stroke-width:11;transition:stroke-dashoffset .9s cubic-bezier(.2,.7,.3,1)}
+.exd-ringtxt{position:absolute;text-align:center;line-height:1.25}
+.exd-clock{font-size:1.62rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.exd-clocklbl{font-size:.72rem;color:rgba(255,255,255,.72);margin-top:3px}
+.exd-stubnote{font-size:.72rem;color:rgba(255,255,255,.66);text-align:center;line-height:1.8}
+.exd-code{font-family:ui-monospace,Menlo,monospace;font-size:.7rem;color:rgba(255,255,255,.55);letter-spacing:1.5px}
+
+/* ══════════ LAYOUT ══════════ */
+.exd-grid{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px;margin-top:20px;align-items:start}
+.exd-col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.exd-side{position:sticky;top:90px;display:flex;flex-direction:column;gap:20px}
+
+.exd-card{background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh1);overflow:hidden;transition:box-shadow .3s,transform .3s}
+.exd-card:hover{box-shadow:var(--sh2)}
+.exd-card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fbfcff,#f5f7fd)}
+.exd-card-h h2{margin:0;font-size:1rem;font-weight:800;color:var(--indigo);display:flex;align-items:center;gap:10px}
+.exd-card-h h2 i{color:var(--amber2);font-size:1.15rem}
+.exd-card-b{padding:20px}
+.exd-count{font-size:.75rem;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--indigo2),var(--violet));padding:4px 11px;border-radius:99px}
+
+/* ══════════ CHECKLIST ══════════ */
+.exd-steps{display:flex;flex-direction:column;gap:12px}
+.exd-step{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:15px;border:1px solid var(--line);background:linear-gradient(180deg,#fff,#fafbff);transition:border-color .25s,transform .25s,box-shadow .25s}
+.exd-step:hover{transform:translateX(-4px);border-color:#c9d2ee;box-shadow:var(--sh1)}
+.exd-step-n{flex:0 0 34px;height:34px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:.9rem;color:#fff;background:linear-gradient(135deg,var(--indigo),var(--indigo3))}
+.exd-step.ok .exd-step-n{background:linear-gradient(135deg,#1e8e3e,var(--green))}
+.exd-step.warn .exd-step-n{background:linear-gradient(135deg,var(--amber2),var(--amber));color:#3a2600}
+.exd-step.off .exd-step-n{background:linear-gradient(135deg,#8b93ab,#6c757d)}
+.exd-step-t{font-weight:700;font-size:.92rem;margin:0 0 3px;color:#1d2340}
+.exd-step-d{margin:0;font-size:.8rem;color:var(--muted);line-height:1.85}
+.exd-step-a{margin-inline-start:auto;align-self:center}
+
+.exd-pips{display:flex;gap:5px;margin-top:7px}
+.exd-pips i{width:22px;height:6px;border-radius:99px;background:#dfe4f2;display:block}
+.exd-pips i.used{background:linear-gradient(90deg,var(--indigo2),var(--violet))}
+.exd-pips i.free{background:linear-gradient(90deg,var(--amber),var(--amber2));box-shadow:0 0 9px rgba(255,152,0,.4)}
+
+/* ══════════ CTA ══════════ */
+.exd-cta{
+  position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;padding:15px 22px;border-radius:15px;border:0;cursor:pointer;text-decoration:none;
+  font-family:inherit;font-size:1rem;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,var(--indigo) 0%,var(--indigo3) 52%,var(--violet) 100%);
+  box-shadow:0 12px 30px rgba(26,35,126,.34);transition:transform .22s,box-shadow .22s,filter .22s;
+}
+.exd-cta:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(26,35,126,.44);color:#fff;filter:saturate(1.12)}
+.exd-cta:active{transform:translateY(0)}
+.exd-cta:focus-visible{outline:none;box-shadow:var(--ring),0 12px 30px rgba(26,35,126,.34)}
+.exd-cta--go{background:linear-gradient(135deg,#1e8e3e 0%,var(--green) 55%,#37c463 100%);box-shadow:0 12px 30px rgba(40,167,69,.34)}
+.exd-cta--go:hover{box-shadow:0 18px 40px rgba(40,167,69,.44)}
+.exd-cta--warn{background:linear-gradient(135deg,var(--amber2),var(--amber));color:#3a2600;box-shadow:0 12px 30px rgba(255,152,0,.34)}
+.exd-cta--warn:hover{color:#3a2600}
+.exd-cta--off{background:linear-gradient(135deg,#9aa2b8,#7b839b);box-shadow:none;cursor:not-allowed;opacity:.9}
+.exd-cta--off:hover{transform:none;filter:none;box-shadow:none}
+.exd-ripple{position:absolute;border-radius:50%;transform:scale(0);background:rgba(255,255,255,.45);animation:exdRip .62s ease-out;pointer-events:none}
+@keyframes exdRip{to{transform:scale(4.2);opacity:0}}
+.exd-hint{font-size:.78rem;color:var(--muted);text-align:center;margin:10px 0 0;line-height:1.85}
+
+.exd-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.exd-tool{
+  display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:14px;cursor:pointer;
+  border:1px solid var(--line);background:#fbfcff;color:var(--indigo);font-family:inherit;font-size:.74rem;font-weight:700;
+  transition:transform .2s,border-color .2s,background .2s,color .2s;
+}
+.exd-tool i{font-size:1.15rem;color:var(--amber2);transition:transform .3s}
+.exd-tool:hover{transform:translateY(-3px);border-color:var(--indigo3);background:#f2f5ff}
+.exd-tool:hover i{transform:scale(1.18) rotate(-6deg)}
+.exd-tool:focus-visible{outline:none;box-shadow:var(--ring)}
+
+/* ══════════ COMPOSITION ══════════ */
+.exd-split{display:flex;height:16px;border-radius:99px;overflow:hidden;background:#e9edf8;box-shadow:inset 0 1px 3px rgba(11,16,48,.1)}
+.exd-split span{display:block;height:100%;transition:width 1s cubic-bezier(.2,.7,.3,1)}
+.exd-split .mcq{background:linear-gradient(90deg,var(--indigo),var(--indigo3),var(--violet))}
+.exd-split .essay{background:repeating-linear-gradient(45deg,var(--amber) 0 8px,var(--amber2) 8px 16px)}
+.exd-legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px}
+.exd-legend div{display:flex;align-items:center;gap:9px;font-size:.83rem;color:#39405c}
+.exd-key{width:14px;height:14px;border-radius:5px;flex:0 0 14px}
+.exd-key.mcq{background:linear-gradient(135deg,var(--indigo),var(--violet))}
+.exd-key.essay{background:repeating-linear-gradient(45deg,var(--amber) 0 4px,var(--amber2) 4px 8px)}
+.exd-legend b{font-weight:800;color:var(--indigo)}
+
+.exd-bars{display:flex;align-items:flex-end;gap:7px;height:132px;margin-top:20px;padding:12px 10px 0;border-radius:14px;
+  background:linear-gradient(180deg,#f7f9ff,#eef1fb);border:1px solid var(--line);position:relative;overflow:hidden}
+.exd-bars::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent 0 25px,rgba(26,35,126,.06) 25px 26px)}
+.exd-bar{flex:1 1 0;min-width:8px;border-radius:7px 7px 3px 3px;position:relative;cursor:default;
+  transition:height .8s cubic-bezier(.2,.7,.3,1),filter .2s,transform .2s;transform-origin:bottom}
+.exd-bar.mcq{background:linear-gradient(180deg,var(--violet),var(--indigo))}
+.exd-bar.essay{background:linear-gradient(180deg,var(--amber),var(--amber2))}
+.exd-bar:hover{filter:brightness(1.16);transform:scaleY(1.04)}
+.exd-bar span{position:absolute;bottom:-19px;left:50%;transform:translateX(-50%);font-size:.62rem;color:var(--muted)}
+.exd-bars-wrap{padding-bottom:22px}
+.exd-tip{
+  position:fixed;z-index:1200;padding:8px 12px;border-radius:11px;font-size:.76rem;font-weight:700;color:#fff;pointer-events:none;
+  background:linear-gradient(135deg,var(--ink),var(--indigo2));box-shadow:var(--sh2);opacity:0;transform:translateY(6px);
+  transition:opacity .16s,transform .16s;white-space:nowrap;
+}
+.exd-tip.on{opacity:1;transform:translateY(0)}
+
+/* ══════════ ATTEMPTS ══════════ */
+.exd-toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);background:#fbfcff}
+.exd-search{position:relative;flex:1 1 190px;min-width:150px}
+.exd-search i{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.95rem}
+.exd-search input{width:100%;padding:10px 36px 10px 12px;border-radius:12px;border:1px solid var(--line);font-family:inherit;font-size:.85rem;background:#fff;transition:border-color .2s,box-shadow .2s}
+.exd-search input:focus{outline:none;border-color:var(--indigo3);box-shadow:var(--ring)}
+.exd-sel{padding:10px 12px;border-radius:12px;border:1px solid var(--line);font-family:inherit;font-size:.83rem;background:#fff;color:#39405c;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.exd-sel:focus{outline:none;border-color:var(--indigo3);box-shadow:var(--ring)}
+.exd-toggle{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer;font-family:inherit;font-size:.8rem;font-weight:700;color:var(--indigo);transition:.2s}
+.exd-toggle:hover{border-color:var(--indigo3);background:#f2f5ff}
+.exd-toggle[aria-pressed="true"]{background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff;border-color:transparent}
+.exd-toggle:focus-visible{outline:none;box-shadow:var(--ring)}
+
+.exd-list{max-height:560px;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.exd-list.compact{gap:7px}
+.exd-attempt{
+  display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;
+  padding:15px;border-radius:16px;border:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#fafbff);
+  transition:transform .28s cubic-bezier(.2,.7,.3,1),box-shadow .28s,border-color .28s,opacity .28s,padding .2s;
+}
+.exd-list.compact .exd-attempt{padding:9px 13px;border-radius:12px}
+.exd-list.compact .exd-at-sub{display:none}
+.exd-attempt:hover{transform:translateX(-5px);box-shadow:var(--sh2);border-color:#c9d2ee}
+.exd-attempt.hide{display:none}
+.exd-at-n{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:1.05rem;color:#fff;
+  background:linear-gradient(135deg,var(--indigo),var(--violet));box-shadow:0 8px 20px rgba(26,35,126,.26)}
+.exd-list.compact .exd-at-n{width:36px;height:36px;font-size:.9rem;border-radius:11px}
+.exd-attempt[data-status="expired"] .exd-at-n{background:linear-gradient(135deg,#b02a37,var(--red))}
+.exd-attempt[data-status="in_progress"] .exd-at-n{background:linear-gradient(135deg,var(--amber2),var(--amber));color:#3a2600}
+.exd-at-t{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:4px}
+.exd-at-t b{font-size:.92rem;color:#1d2340}
+.exd-at-sub{font-size:.76rem;color:var(--muted);line-height:1.9}
+.exd-badge{font-size:.7rem;font-weight:800;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.b-ok{background:rgba(40,167,69,.13);color:#1c7a35}
+.b-wait{background:rgba(255,152,0,.16);color:#9a5b00}
+.b-off{background:rgba(108,117,125,.14);color:#5a6270}
+.b-bad{background:rgba(220,53,69,.13);color:#a52834}
+.b-info{background:rgba(23,162,184,.15);color:#0f6e7d}
+.exd-scores{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
+.exd-score{font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:9px;background:#eef1fb;color:var(--indigo);border:1px solid #dde3f6}
+.exd-score.total{background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff;border-color:transparent}
+.exd-at-a{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.exd-mini{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:11px;font-size:.78rem;font-weight:700;text-decoration:none;border:1px solid var(--line);background:#fff;color:var(--indigo);transition:.2s;white-space:nowrap}
+.exd-mini:hover{background:var(--indigo);color:#fff;border-color:transparent;transform:translateY(-2px)}
+.exd-mini.go{background:linear-gradient(135deg,#1e8e3e,var(--green));color:#fff;border-color:transparent}
+.exd-mini.go:hover{filter:brightness(1.1);color:#fff}
+.exd-mini:focus-visible{outline:none;box-shadow:var(--ring)}
+
+.exd-empty{text-align:center;padding:44px 20px;color:var(--muted)}
+.exd-empty i{font-size:2.7rem;color:#c3cbe4;display:block;margin-bottom:12px}
+.exd-empty p{margin:0;font-size:.9rem;line-height:2}
+.exd-empty b{color:var(--indigo)}
+
+/* ══════════ RULES / NOTICE ══════════ */
+.exd-rules{display:grid;gap:11px}
+.exd-rule{display:flex;gap:12px;align-items:flex-start;font-size:.85rem;line-height:1.95;color:#39405c}
+.exd-rule i{flex:0 0 30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:.95rem;
+  background:linear-gradient(135deg,#eef1fb,#e2e8fa);color:var(--indigo)}
+.exd-rule.warn i{background:linear-gradient(135deg,#fff3cd,#ffe69c);color:#8a6100}
+.exd-note{border-radius:16px;padding:15px 17px;font-size:.84rem;line-height:2;display:flex;gap:12px;align-items:flex-start}
+.exd-note i{font-size:1.2rem;flex:0 0 auto;margin-top:2px}
+.exd-note.warn{background:linear-gradient(135deg,#fff8e1,#fff3cd);border:1px solid #ffe08a;color:#7a5600}
+.exd-note.info{background:linear-gradient(135deg,#e7f6f9,#d9f0f5);border:1px solid #a8dce6;color:#0d5f6c}
+.exd-note.bad{background:linear-gradient(135deg,#fdecee,#fbdde1);border:1px solid #f3b6bd;color:#8f2230}
+.exd-note.ok{background:linear-gradient(135deg,#e9f8ee,#dcf3e4);border:1px solid #a9dfbc;color:#1c6b34}
+.exd-note a{color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+
+.exd-desc{font-size:.92rem;line-height:2.2;color:#39405c}
+.exd-kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.exd-kv div{padding:12px 14px;border-radius:13px;background:linear-gradient(180deg,#fbfcff,#f4f7fd);border:1px solid var(--line)}
+.exd-kv small{display:block;font-size:.72rem;color:var(--muted);margin-bottom:4px}
+.exd-kv b{font-size:.9rem;color:var(--indigo);font-weight:800}
+
+/* ══════════ TOAST ══════════ */
+.exd-toasts{position:fixed;bottom:22px;left:22px;z-index:1300;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.exd-toast{
+  display:flex;align-items:center;gap:11px;padding:13px 18px;border-radius:15px;color:#fff;font-size:.85rem;font-weight:700;
+  background:linear-gradient(135deg,var(--ink),var(--indigo2));box-shadow:var(--sh3);
+  transform:translateY(18px) scale(.96);opacity:0;transition:.34s cubic-bezier(.2,.7,.3,1);max-width:330px;
+}
+.exd-toast.on{transform:none;opacity:1}
+.exd-toast i{color:var(--amber);font-size:1.1rem}
+.exd-toast.ok i{color:#7ff0a8}
+.exd-toast.bad i{color:#ff9aa6}
+
+/* ══════════ MOBILE BAR ══════════ */
+.exd-mobilebar{
+  position:fixed;bottom:0;right:0;left:0;z-index:940;display:none;gap:12px;align-items:center;
+  padding:11px 15px calc(11px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.93);backdrop-filter:blur(16px);border-top:1px solid var(--line);box-shadow:0 -8px 30px rgba(11,16,48,.13);
+}
+.exd-mobilebar .exd-cta{width:auto;flex:1;padding:12px 16px;font-size:.92rem}
+.exd-mb-clock{font-size:.8rem;font-weight:800;color:var(--indigo);font-variant-numeric:tabular-nums;text-align:center;line-height:1.4}
+.exd-mb-clock small{display:block;font-size:.65rem;color:var(--muted);font-weight:600}
+
+/* ══════════ RESPONSIVE ══════════ */
+@media (max-width:1100px){
+  .exd-grid{grid-template-columns:1fr}
+  .exd-side{position:static}
+}
+@media (max-width:860px){
+  .exd-ticket-grid{grid-template-columns:1fr}
+  .exd-ticket-main{padding:24px 20px 20px}
+  .exd-ticket-stub{border-right:0;border-top:2px dashed rgba(255,255,255,.30);flex-direction:row;justify-content:space-between;padding:18px 20px}
+  .exd-notch{right:auto;top:-13px}
+  .exd-notch--t{left:-13px}
+  .exd-notch--b{right:-13px;bottom:auto}
+  .exd-ringwrap,.exd-ring{width:132px;height:132px}
+  .exd-clock{font-size:1.2rem}
+  .exd-stubnote{text-align:right;flex:1}
+}
+@media (max-width:640px){
+  .exd{padding-bottom:86px}
+  .exd-mobilebar{display:flex}
+  .exd-toasts{bottom:92px;left:14px;right:14px}
+  .exd-toast{max-width:none}
+  .exd-card-b{padding:16px}
+  .exd-list{padding:14px;max-height:none}
+  .exd-attempt{grid-template-columns:auto 1fr;gap:11px}
+  .exd-at-a{grid-column:1/-1;justify-content:stretch}
+  .exd-at-a .exd-mini{flex:1;justify-content:center}
+  .exd-kv{grid-template-columns:1fr}
+  .exd-tools{grid-template-columns:repeat(3,1fr)}
+  .exd-toolbar{padding:12px 14px}
+  .exd-search{flex:1 1 100%}
+  .exd-sel,.exd-toggle{flex:1}
+}
+@media (prefers-reduced-motion:reduce){
+  .exd *,.exd *::before,.exd *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .exd-rise{opacity:1;transform:none}
+}
+
+/* ══════════ PRINT — کارت ورود ══════════ */
+@media print{
+  .main-header,.sidebar,.sidebar-overlay,.loading-bar,.exd-mobilebar,.exd-toasts,.exd-tools,.exd-toolbar,.exd-at-a,.exd-side .exd-cta,.exd-hint{display:none!important}
+  .main-content{margin:0!important;padding:0!important}
+  .exd-ticket{box-shadow:none;border:1px solid #333;color:#000;background:#fff!important}
+  .exd-ticket::before,.exd-aurora{display:none}
+  .exd-title,.exd-meta div,.exd-spec,.exd-clock,.exd-sub{color:#000!important}
+  .exd-seal{background:#eee!important;color:#000!important}
+  .exd-card{break-inside:avoid;box-shadow:none}
+  .exd-grid{grid-template-columns:1fr}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="exd" id="exdPage">
+
+  <!-- ═══════════ کارت ورود به جلسه ═══════════ -->
+  <section class="exd-ticket exd-rise" aria-labelledby="exdTitle">
+    <div class="exd-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="exd-ticket-grid">
+      <div class="exd-ticket-main">
+        <div class="exd-eyebrow">
+          <span class="exd-seal"><i class="bi bi-patch-check-fill"></i> کارت ورود به جلسه</span>
+          <span class="exd-chip-state" id="exdStateChip">
+            <span class="exd-dot" aria-hidden="true"></span>
+            <span id="exdStateText">
+              {% if now < exam.starts_at %}شروع نشده{% elif now > exam.ends_at %}پایان‌یافته{% else %}در حال برگزاری{% endif %}
+            </span>
+          </span>
+        </div>
+
+        <h1 class="exd-title" id="exdTitle">{{ exam.title }}</h1>
+        <p class="exd-sub">{{ exam.classroom.name }} · {% server_jalali_now %}</p>
+
+        <div class="exd-meta">
+          <div><i class="bi bi-person-badge-fill"></i> معلم: <b>{{ exam.classroom.teacher.get_full_name|default:exam.classroom.teacher.username }}</b></div>
+          <div><i class="bi bi-calendar-event"></i> شروع: <b>{{ exam.starts_at|jdate:"%Y/%m/%d" }} — {{ exam.starts_at|jdate:"%H:%M" }}</b></div>
+          <div><i class="bi bi-calendar-x"></i> پایان: <b>{{ exam.ends_at|jdate:"%Y/%m/%d" }} — {{ exam.ends_at|jdate:"%H:%M" }}</b></div>
+        </div>
+
+        <div class="exd-specs">
+          <span class="exd-spec"><i class="bi bi-hourglass-split"></i> زمان پاسخ‌گویی <b>{{ exam.duration_minutes }} دقیقه</b></span>
+          <span class="exd-spec"><i class="bi bi-award-fill"></i> نمره کل <b>{{ exam.total_score|floatformat:"-2" }}</b></span>
+          <span class="exd-spec"><i class="bi bi-arrow-repeat"></i> دفعات مجاز <b>{{ exam.max_attempts }}</b></span>
+          <span class="exd-spec"><i class="bi bi-list-ol"></i> سؤال <b>{{ exam.questions.count }}</b></span>
+          {% if exam.shuffle_questions %}<span class="exd-spec"><i class="bi bi-shuffle"></i> ترتیب <b>تصادفی</b></span>{% endif %}
+          {% if exam.require_attendance %}<span class="exd-spec"><i class="bi bi-camera-fill"></i> <b>نیازمند حضور</b></span>{% endif %}
+          <span class="exd-spec"><i class="bi bi-eye-fill"></i> نتایج <b>{% if exam.results_policy == 'immediate' %}بلافاصله{% elif exam.results_policy == 'after_close' %}پس از پایان{% else %}با انتشار معلم{% endif %}</b></span>
+        </div>
+
+        <div class="exd-bubbles" id="exdBubbles" aria-hidden="true"></div>
+      </div>
+
+      <div class="exd-ticket-stub">
+        <span class="exd-notch exd-notch--t" aria-hidden="true"></span>
+        <span class="exd-notch exd-notch--b" aria-hidden="true"></span>
+        <div class="exd-ringwrap">
+          <svg class="exd-ring" viewBox="0 0 186 186" aria-hidden="true">
+            <defs>
+              <linearGradient id="exdRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffc107"/><stop offset="55%" stop-color="#ff9800"/><stop offset="100%" stop-color="#7e57ff"/>
+              </linearGradient>
+            </defs>
+            <circle class="bg" cx="93" cy="93" r="80"/>
+            <circle class="fg" id="exdRingFg" cx="93" cy="93" r="80" stroke-dasharray="502.65" stroke-dashoffset="0"/>
+          </svg>
+          <div class="exd-ringtxt">
+            <div class="exd-clock" id="exdClock" role="timer" aria-live="off">--:--</div>
+            <div class="exd-clocklbl" id="exdClockLbl">تا پایان آزمون</div>
+          </div>
+        </div>
+        <p class="exd-stubnote" id="exdStubNote">
+          {% if active %}تلاش شماره {{ active.number }} در جریان است{% elif can_start %}آمادهٔ شروع{% else %}در انتظار بازهٔ مجاز{% endif %}
+        </p>
+        <span class="exd-code">EXAM-{{ exam.pk|stringformat:"04d" }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ بدنه ═══════════ -->
+  <div class="exd-grid">
+
+    <!-- ستون اصلی -->
+    <div class="exd-col">
+
+      {% if exam.description %}
+      <section class="exd-card exd-rise">
+        <div class="exd-card-h"><h2><i class="bi bi-journal-text"></i> توضیحات آزمون</h2></div>
+        <div class="exd-card-b"><div class="exd-desc">{{ exam.description|linebreaksbr }}</div></div>
+      </section>
+      {% endif %}
+
+      {% if exam.questions.count == 0 %}
+      <div class="exd-note bad exd-rise">
+        <i class="bi bi-exclamation-octagon-fill"></i>
+        <div><b>این آزمون هنوز سؤالی ندارد.</b><br>تا ثبت سؤال توسط معلم، امکان شروع وجود ندارد. بعداً دوباره سر بزنید.</div>
+      </div>
+      {% endif %}
+
+      <!-- ترکیب سؤال‌ها -->
+      <section class="exd-card exd-rise">
+        <div class="exd-card-h">
+          <h2><i class="bi bi-bar-chart-fill"></i> ترکیب و بارم‌بندی</h2>
+          <span class="exd-count">{{ exam.questions.count }} سؤال</span>
+        </div>
+        <div class="exd-card-b">
+          <div class="exd-split" role="img" aria-label="سهم نمرهٔ چهارگزینه‌ای و تشریحی">
+            <span class="mcq" id="exdSplitMcq" style="width:50%"></span>
+            <span class="essay" id="exdSplitEssay" style="width:50%"></span>
+          </div>
+          <div class="exd-legend">
+            <div><span class="exd-key mcq"></span> چهارگزینه‌ای: <b id="exdMcqInfo">{{ exam.questions.count }} سؤال</b></div>
+            <div><span class="exd-key essay"></span> تشریحی: <b id="exdEssayInfo">—</b></div>
+          </div>
+          <div class="exd-bars-wrap">
+            <div class="exd-bars" id="exdBars" role="img" aria-label="بارم هر سؤال به ترتیب"></div>
+          </div>
+          <p class="exd-hint" style="text-align:right;margin-top:14px">
+            <i class="bi bi-shield-lock-fill"></i> متن سؤال‌ها و کلید پاسخ فقط داخل محیط آزمون و در زمان مجاز نمایش داده می‌شود.
+          </p>
+        </div>
+      </section>
+
+      <!-- تلاش‌ها -->
+      <section class="exd-card exd-rise" id="exdAttemptsCard">
+        <div class="exd-card-h">
+          <h2><i class="bi bi-clock-history"></i> تلاش‌های من</h2>
+          <span class="exd-count" id="exdAttemptCount">{{ attempts|length }} از {{ exam.max_attempts }}</span>
+        </div>
+
+        {% if attempts %}
+        <div class="exd-toolbar">
+          <label class="exd-search">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input type="search" id="exdSearch" placeholder="جستجو در تلاش‌ها (شماره یا وضعیت)…" aria-label="جستجو در تلاش‌ها">
+          </label>
+          <select class="exd-sel" id="exdFilter" aria-label="فیلتر وضعیت">
+            <option value="all">همهٔ وضعیت‌ها</option>
+            <option value="in_progress">در حال انجام</option>
+            <option value="submitted">ثبت‌شده</option>
+            <option value="expired">منقضی</option>
+            <option value="graded">نمره‌دار</option>
+            <option value="pending">در انتظار تصحیح</option>
+          </select>
+          <select class="exd-sel" id="exdSort" aria-label="مرتب‌سازی">
+            <option value="new">جدیدترین</option>
+            <option value="old">قدیمی‌ترین</option>
+            <option value="high">بیشترین نمره</option>
+            <option value="low">کمترین نمره</option>
+          </select>
+          <button type="button" class="exd-toggle" id="exdDensity" aria-pressed="false">
+            <i class="bi bi-arrows-collapse"></i> فشرده
+          </button>
+        </div>
+        {% endif %}
+
+        <div class="exd-list" id="exdList">
+          {% for a in attempts %}
+          <article class="exd-attempt"
+                   data-id="{{ a.pk }}"
+                   data-number="{{ a.number }}"
+                   data-status="{{ a.status }}"
+                   data-time="{{ a.started_at|date:'U' }}"
+                   data-score="{% localize off %}{{ a.total_score|default_if_none:'-1' }}{% endlocalize %}"
+                   data-graded="{% if a.total_score is not None %}1{% else %}0{% endif %}">
+            <div class="exd-at-n">{{ a.number }}</div>
+            <div>
+              <div class="exd-at-t">
+                <b>تلاش شماره {{ a.number }}</b>
+                {% if a.status == 'submitted' %}<span class="exd-badge b-ok">ثبت‌شده</span>
+                {% elif a.status == 'in_progress' %}<span class="exd-badge b-wait">در حال انجام</span>
+                {% else %}<span class="exd-badge b-bad">منقضی</span>{% endif %}
+                {% if a.results_visible %}<span class="exd-badge b-info">نتیجه منتشرشده</span>{% elif a.status != 'in_progress' %}<span class="exd-badge b-off">نتیجه منتشرنشده</span>{% endif %}
+              </div>
+              <div class="exd-at-sub">
+                شروع: {{ a.started_at|jdate:"%Y/%m/%d" }} — {{ a.started_at|jdate:"%H:%M" }}
+                {% if a.submitted_at %} · پایان: {{ a.submitted_at|jdate:"%H:%M" }}{% endif %}
+              </div>
+              {% if a.status != 'in_progress' %}
+              <div class="exd-scores">
+                <span class="exd-score">چهارگزینه‌ای: {{ a.mcq_score|floatformat:"-2"|default:"—" }}</span>
+                <span class="exd-score">تشریحی: {% if a.essay_score is not None %}{{ a.essay_score|floatformat:"-2" }}{% else %}در انتظار{% endif %}</span>
+                <span class="exd-score total">کل: {{ a.total_score|floatformat:"-2"|default:"—" }}</span>
+              </div>
+              {% endif %}
+            </div>
+            <div class="exd-at-a">
+              {% if a.status == 'in_progress' %}
+                <a class="exd-mini go" href="{% url 'my_exams:player' a.pk %}"><i class="bi bi-play-fill"></i> ادامه</a>
+              {% elif a.results_visible %}
+                <a class="exd-mini" href="{% url 'my_exams:result' a.pk %}"><i class="bi bi-award"></i> نتیجه</a>
+              {% else %}
+                <span class="exd-mini" style="opacity:.6;cursor:default"><i class="bi bi-hourglass"></i> در انتظار</span>
+              {% endif %}
+            </div>
+          </article>
+          {% empty %}
+          <div class="exd-empty">
+            <i class="bi bi-inboxes-fill"></i>
+            <p>هنوز در این آزمون شرکت نکرده‌اید.<br><b>اولین تلاش شما اینجا ثبت می‌شود.</b></p>
+          </div>
+          {% endfor %}
+          <div class="exd-empty" id="exdNoMatch" style="display:none">
+            <i class="bi bi-funnel-fill"></i>
+            <p>تلاشی با این فیلتر پیدا نشد.<br><b>فیلتر یا جستجو را تغییر دهید.</b></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- قوانین -->
+      <section class="exd-card exd-rise">
+        <div class="exd-card-h"><h2><i class="bi bi-shield-check"></i> قوانین محیط آزمون</h2></div>
+        <div class="exd-card-b">
+          <div class="exd-rules">
+            <div class="exd-rule"><i class="bi bi-1-circle-fill"></i><div>در هر لحظه <b>فقط یک گزینه</b> نمایش داده می‌شود؛ با دکمه‌های قبلی/بعدی بین گزینه‌ها جابه‌جا شوید و گزینهٔ فعلی را انتخاب کنید.</div></div>
+            <div class="exd-rule"><i class="bi bi-hourglass-split"></i><div>شمارش معکوس از <b>زمان سرور</b> محاسبه می‌شود. با پایان زمان، پاسخ‌های ذخیره‌شده به‌صورت خودکار ثبت نهایی می‌شوند.</div></div>
+            <div class="exd-rule"><i class="bi bi-droplet-fill"></i><div>روی هر سؤال <b>واترمارک اختصاصی</b> شامل عنوان آزمون، تاریخ سرور و نام شما درج می‌شود.</div></div>
+            <div class="exd-rule"><i class="bi bi-clipboard-x-fill"></i><div>کپی، راست‌کلیک و چاپ روی محتوای سؤال غیرفعال است؛ <b>تایپ پاسخ تشریحی آزاد است</b>.</div></div>
+            <div class="exd-rule"><i class="bi bi-save-fill"></i><div>پاسخ هر سؤال بلافاصله ذخیره می‌شود؛ تا پیش از ثبت نهایی می‌توانید انتخاب را تغییر دهید.</div></div>
+            <div class="exd-rule warn"><i class="bi bi-camera-video-off-fill"></i><div>مسدودسازی قطعیِ اسکرین‌شات سیستم‌عامل یا عکس‌برداری با دستگاه دیگر ممکن نیست؛ هدف این محدودیت‌ها <b>کاهش کپی مستقیم و ردیابی تصاویر منتشرشده</b> است.</div></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ستون کناری -->
+    <aside class="exd-side">
+
+      <section class="exd-card exd-rise">
+        <div class="exd-card-h"><h2><i class="bi bi-check2-square"></i> آماده‌سازی شروع</h2></div>
+        <div class="exd-card-b">
+          <div class="exd-steps">
+            <div class="exd-step ok">
+              <div class="exd-step-n"><i class="bi bi-check-lg"></i></div>
+              <div>
+                <p class="exd-step-t">عضویت در کلاس</p>
+                <p class="exd-step-d">{{ exam.classroom.name }} · {{ user.get_full_name|default:user.username }}</p>
+              </div>
+            </div>
+
+            {% if exam.require_attendance %}
+            <div class="exd-step warn">
+              <div class="exd-step-n">۲</div>
+              <div>
+                <p class="exd-step-t">ثبت حضور و غیاب</p>
+                <p class="exd-step-d">این آزمون نیازمند ثبت نهایی حضور است. اگر قبلاً ثبت کرده‌اید، مستقیم شروع کنید.</p>
+              </div>
+              <div class="exd-step-a">
+                {% if exam.attendance_request %}
+                  <a class="exd-mini" href="{% url 'my_attendance:detail' exam.attendance_request.pk %}"><i class="bi bi-camera-fill"></i> ثبت حضور</a>
+                {% else %}
+                  <span class="exd-badge b-off">تنظیم نشده</span>
+                {% endif %}
+              </div>
+            </div>
+            {% else %}
+            <div class="exd-step ok">
+              <div class="exd-step-n"><i class="bi bi-check-lg"></i></div>
+              <div>
+                <p class="exd-step-t">حضور و غیاب</p>
+                <p class="exd-step-d">برای این آزمون لازم نیست.</p>
+              </div>
+            </div>
+            {% endif %}
+
+            <div class="exd-step {% if now < exam.starts_at %}warn{% elif now > exam.ends_at %}off{% else %}ok{% endif %}" id="exdWindowStep">
+              <div class="exd-step-n" id="exdWindowN">{% if now < exam.starts_at %}۳{% elif now > exam.ends_at %}<i class="bi bi-x-lg"></i>{% else %}<i class="bi bi-check-lg"></i>{% endif %}</div>
+              <div>
+                <p class="exd-step-t">بازهٔ زمانی</p>
+                <p class="exd-step-d" id="exdWindowDesc">
+                  {% if now < exam.starts_at %}هنوز شروع نشده است.{% elif now > exam.ends_at %}بازهٔ آزمون بسته شده است.{% else %}آزمون همین حالا باز است.{% endif %}
+                </p>
+              </div>
+            </div>
+
+            <div class="exd-step {% if can_start or active %}ok{% else %}off{% endif %}">
+              <div class="exd-step-n">{{ attempts|length }}</div>
+              <div>
+                <p class="exd-step-t">دفعات باقی‌مانده</p>
+                <p class="exd-step-d">{{ attempts|length }} تلاش انجام‌شده از {{ exam.max_attempts }} تلاش مجاز.</p>
+                <div class="exd-pips" id="exdPips" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:18px" id="exdCtaWrap">
+            {% if active %}
+              <a class="exd-cta exd-cta--warn" id="exdPrimary" href="{% url 'my_exams:player' active.pk %}">
+                <i class="bi bi-play-circle-fill"></i> ادامهٔ تلاش شماره {{ active.number }}
+              </a>
+              <p class="exd-hint">زمان باقی‌ماندهٔ تلاش شما: <b id="exdActiveLeft">—</b></p>
+            {% elif can_start %}
+              <form method="post" action="{% url 'my_exams:start' exam.pk %}" id="exdStartForm">
+                {% csrf_token %}
+                <button type="submit" class="exd-cta exd-cta--go" id="exdPrimary">
+                  <i class="bi bi-lightning-charge-fill"></i> شروع آزمون
+                </button>
+              </form>
+              <p class="exd-hint">
+                {% if exam.require_attendance %}در صورت الزام حضور، ابتدا آن را ثبت نهایی کنید.{% else %}با شروع، شمارش معکوس {{ exam.duration_minutes }} دقیقه‌ای آغاز می‌شود.{% endif %}
+              </p>
+            {% else %}
+              <button type="button" class="exd-cta exd-cta--off" id="exdPrimary" disabled>
+                <i class="bi bi-lock-fill"></i>
+                {% if now < exam.starts_at %}هنوز شروع نشده{% elif now > exam.ends_at %}آزمون پایان یافته{% else %}دفعات مجاز تمام شد{% endif %}
+              </button>
+              <p class="exd-hint">
+                {% if now < exam.starts_at %}به‌محض رسیدن به زمان شروع، این دکمه فعال می‌شود.
+                {% elif now > exam.ends_at %}نتایج تلاش‌های ثبت‌شده از فهرست تلاش‌ها قابل مشاهده است.
+                {% else %}سقف {{ exam.max_attempts }} تلاش استفاده شده است.{% endif %}
+              </p>
+            {% endif %}
+          </div>
+
+          <div class="exd-tools">
+            <button type="button" class="exd-tool" id="exdIcs"><i class="bi bi-calendar-plus"></i> تقویم</button>
+            <button type="button" class="exd-tool" id="exdPrint"><i class="bi bi-printer-fill"></i> چاپ کارت</button>
+            <button type="button" class="exd-tool" id="exdCopy"><i class="bi bi-link-45deg"></i> کپی لینک</button>
+          </div>
+          <button type="button" class="exd-toggle" id="exdRefresh" style="width:100%;justify-content:center;margin-top:9px">
+            <i class="bi bi-arrow-clockwise"></i> بروزرسانی وضعیت
+          </button>
+        </div>
+      </section>
+
+      <section class="exd-card exd-rise">
+        <div class="exd-card-h"><h2><i class="bi bi-info-circle-fill"></i> شناسنامهٔ آزمون</h2></div>
+        <div class="exd-card-b">
+          <div class="exd-kv">
+            <div><small>کلاس</small><b>{{ exam.classroom.name }}</b></div>
+            <div><small>نمره کل</small><b>{{ exam.total_score|floatformat:"-2" }}</b></div>
+            <div><small>زمان پاسخ‌گویی</small><b>{{ exam.duration_minutes }} دقیقه</b></div>
+            <div><small>حداکثر تلاش</small><b>{{ exam.max_attempts }}</b></div>
+            <div><small>ترتیب سؤال‌ها</small><b>{% if exam.shuffle_questions %}تصادفی{% else %}ثابت{% endif %}</b></div>
+            <div><small>نمایش پاسخ صحیح</small><b>{% if exam.show_correct_answers %}مجاز{% else %}غیرفعال{% endif %}</b></div>
+          </div>
+          <div class="exd-note info" style="margin-top:14px">
+            <i class="bi bi-eye-fill"></i>
+            <div>
+              {% if exam.results_policy == 'immediate' %}نمرهٔ چهارگزینه‌ای بلافاصله پس از ثبت نهایی نمایش داده می‌شود؛ تشریحی پس از تصحیح.
+              {% elif exam.results_policy == 'after_close' %}نتایج پس از پایان بازهٔ آزمون نمایش داده می‌شود.
+              {% else %}نتایج پس از انتشار دستی توسط معلم نمایش داده می‌شود.{% endif %}
+            </div>
+          </div>
+          <a class="exd-mini" style="width:100%;justify-content:center;margin-top:14px" href="{% url 'my_exams:list' %}">
+            <i class="bi bi-arrow-right"></i> بازگشت به فهرست آزمون‌ها
+          </a>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<!-- نوار اقدام موبایل -->
+<div class="exd-mobilebar">
+  <div class="exd-mb-clock"><span id="exdMbClock">--:--</span><small id="exdMbLbl">باقی‌مانده</small></div>
+  {% if active %}
+    <a class="exd-cta exd-cta--warn" href="{% url 'my_exams:player' active.pk %}"><i class="bi bi-play-fill"></i> ادامه</a>
+  {% elif can_start %}
+    <button type="button" class="exd-cta exd-cta--go" id="exdMbStart"><i class="bi bi-lightning-charge-fill"></i> شروع آزمون</button>
+  {% else %}
+    <button type="button" class="exd-cta exd-cta--off" disabled><i class="bi bi-lock-fill"></i> غیرفعال</button>
+  {% endif %}
+</div>
+
+<div class="exd-toasts" id="exdToasts" aria-live="polite" aria-atomic="false"></div>
+<div class="exd-tip" id="exdTip" role="status"></div>
+
+<script type="application/json" id="exd-state">{% localize off %}{
+  "starts": {{ exam.starts_at|date:"U" }},
+  "ends": {{ exam.ends_at|date:"U" }},
+  "now": {{ now|date:"U" }},
+  "duration": {{ exam.duration_minutes }},
+  "totalScore": {{ exam.total_score|floatformat:2 }},
+  "maxAttempts": {{ exam.max_attempts }},
+  "usedAttempts": {{ attempts|length }},
+  "canStart": {% if can_start %}true{% else %}false{% endif %},
+  "requireAttendance": {% if exam.require_attendance %}true{% else %}false{% endif %},
+  "activeId": {% if active %}{{ active.pk }}{% else %}0{% endif %},
+  "activeExpires": {% if active %}{{ active.expires_at|date:"U" }}{% else %}0{% endif %},
+  "title": "{{ exam.title|escapejs }}",
+  "className": "{{ exam.classroom.name|escapejs }}",
+  "teacher": "{{ exam.classroom.teacher.get_full_name|default:exam.classroom.teacher.username|escapejs }}",
+  "questions": [{% for q in exam.questions.all %}{"kind":"{{ q.kind }}","score":{{ q.score|floatformat:2 }}}{% if not forloop.last %},{% endif %}{% endfor %}]
+}{% endlocalize %}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  "use strict";
+  const page = document.getElementById("exdPage");
+  if (!page || page.dataset.bound === "1") return;
+  page.dataset.bound = "1";
+
+  const $ = (id) => document.getElementById(id);
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fa = (n) => Number(n).toLocaleString("fa-IR");
+
+  let S;
+  try { S = JSON.parse($("exd-state").textContent); }
+  catch (e) { S = null; }
+  if (!S) return;
+
+  /* ───────── ساعتِ مرجع سرور ───────── */
+  const offset = S.now * 1000 - Date.now();
+  const nowMs = () => Date.now() + offset;
+
+  /* ───────── Toast ───────── */
+  const toastBox = $("exdToasts");
+  function toast(msg, kind) {
+    const el = document.createElement("div");
+    el.className = "exd-toast " + (kind || "");
+    const icon = kind === "bad" ? "bi-exclamation-triangle-fill" : kind === "ok" ? "bi-check-circle-fill" : "bi-info-circle-fill";
+    el.innerHTML = '<i class="bi ' + icon + '"></i><span></span>';
+    el.querySelector("span").textContent = msg;
+    toastBox.appendChild(el);
+    requestAnimationFrame(() => el.classList.add("on"));
+    setTimeout(() => { el.classList.remove("on"); setTimeout(() => el.remove(), 380); }, 3200);
+  }
+
+  /* ───────── ورود پلکانی ───────── */
+  const risers = Array.from(page.querySelectorAll(".exd-rise"));
+  if ("IntersectionObserver" in window && !reduce) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en, i) => {
+        if (en.isIntersecting) {
+          setTimeout(() => en.target.classList.add("exd-in"), i * 70);
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: .08, rootMargin: "0px 0px -40px 0px" });
+    risers.forEach((el) => io.observe(el));
+  } else {
+    risers.forEach((el) => el.classList.add("exd-in"));
+  }
+
+  /* ───────── پاسخ‌برگ تزئینی ───────── */
+  const bubbles = $("exdBubbles");
+  const BUB = 26;
+  for (let i = 0; i < BUB; i++) bubbles.appendChild(document.createElement("span"));
+  const bubEls = Array.from(bubbles.children);
+
+  /* ───────── ترکیب سؤال‌ها + نمودار بارم ───────── */
+  const qs = Array.isArray(S.questions) ? S.questions : [];
+  const mcq = qs.filter((q) => q.kind === "mcq");
+  const essay = qs.filter((q) => q.kind === "essay");
+  const sum = (a) => a.reduce((t, q) => t + (parseFloat(q.score) || 0), 0);
+  const mcqScore = sum(mcq), essayScore = sum(essay), allScore = mcqScore + essayScore;
+
+  if (qs.length) {
+    const denom = allScore || qs.length;
+    const mp = allScore ? (mcqScore / denom) * 100 : (mcq.length / qs.length) * 100;
+    $("exdSplitMcq").style.width = mp.toFixed(2) + "%";
+    $("exdSplitEssay").style.width = (100 - mp).toFixed(2) + "%";
+    $("exdMcqInfo").textContent = fa(mcq.length) + " سؤال · " + fa(mcqScore.toLocaleString ? mcqScore : mcqScore) + " نمره";
+    $("exdMcqInfo").textContent = fa(mcq.length) + " سؤال · " + mcqScore.toLocaleString("fa-IR") + " نمره";
+    $("exdEssayInfo").textContent = fa(essay.length) + " سؤال · " + essayScore.toLocaleString("fa-IR") + " نمره";
+
+    const bars = $("exdBars");
+    const peak = Math.max.apply(null, qs.map((q) => parseFloat(q.score) || 0)) || 1;
+    const tip = $("exdTip");
+    qs.forEach((q, i) => {
+      const b = document.createElement("div");
+      b.className = "exd-bar " + (q.kind === "mcq" ? "mcq" : "essay");
+      b.style.height = "0%";
+      const label = document.createElement("span");
+      label.textContent = fa(i + 1);
+      b.appendChild(label);
+      const txt = "سؤال " + fa(i + 1) + " · " + (q.kind === "mcq" ? "چهارگزینه‌ای" : "تشریحی") + " · " + (parseFloat(q.score) || 0).toLocaleString("fa-IR") + " نمره";
+      b.setAttribute("aria-label", txt);
+      b.addEventListener("mouseenter", () => { tip.textContent = txt; tip.classList.add("on"); });
+      b.addEventListener("mousemove", (e) => {
+        const w = tip.offsetWidth || 160;
+        tip.style.left = Math.min(window.innerWidth - w - 10, Math.max(10, e.clientX - w / 2)) + "px";
+        tip.style.top = Math.max(10, e.clientY - 46) + "px";
+      });
+      b.addEventListener("mouseleave", () => tip.classList.remove("on"));
+      bars.appendChild(b);
+      setTimeout(() => { b.style.height = Math.max(8, ((parseFloat(q.score) || 0) / peak) * 100) + "%"; }, reduce ? 0 : 180 + i * 45);
+    });
+  } else {
+    $("exdBars").innerHTML = '<div style="margin:auto;color:#8b93ab;font-size:.85rem">سؤالی ثبت نشده است</div>';
+    $("exdMcqInfo").textContent = "۰ سؤال";
+    $("exdEssayInfo").textContent = "۰ سؤال";
+    $("exdSplitMcq").style.width = "0%";
+    $("exdSplitEssay").style.width = "0%";
+  }
+
+  /* ───────── پیپ‌های تلاش ───────── */
+  const pips = $("exdPips");
+  for (let i = 0; i < S.maxAttempts; i++) {
+    const p = document.createElement("i");
+    p.className = i < S.usedAttempts ? "used" : "free";
+    pips.appendChild(p);
+  }
+
+  /* ───────── فاز و شمارش معکوس ───────── */
+  const R = 80, C = 2 * Math.PI * R;
+  const ring = $("exdRingFg");
+  ring.setAttribute("stroke-dasharray", C.toFixed(2));
+  const chip = $("exdStateChip"), stateText = $("exdStateText");
+  const clock = $("exdClock"), clockLbl = $("exdClockLbl");
+  const mbClock = $("exdMbClock"), mbLbl = $("exdMbLbl");
+  const winStep = $("exdWindowStep"), winN = $("exdWindowN"), winDesc = $("exdWindowDesc");
+  const stubNote = $("exdStubNote");
+  const primary = $("exdPrimary");
+  const activeLeft = $("exdActiveLeft");
+  let lastPhase = null;
+
+  function phase() {
+    const t = nowMs() / 1000;
+    if (t < S.starts) return "soon";
+    if (t > S.ends) return "over";
+    return "live";
+  }
+  function fmt(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600),
+          m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    const p = (n) => String(n).padStart(2, "0");
+    if (d > 0) return fa(d) + " روز " + p(h) + ":" + p(m);
+    return p(h) + ":" + p(m) + ":" + p(s);
+  }
+  function setRing(ratio) {
+    ring.style.strokeDashoffset = (C * (1 - Math.max(0, Math.min(1, ratio)))).toFixed(2);
+  }
+  function paint() {
+    const t = nowMs() / 1000, ph = phase();
+    let remain, label, ratio;
+
+    if (ph === "soon") {
+      remain = S.starts - t; label = "تا شروع آزمون";
+      ratio = 1 - Math.min(1, remain / 86400);
+      chip.className = "exd-chip-state is-soon"; stateText.textContent = "شروع نشده";
+      clockLbl.textContent = label;
+      if (winStep) { winStep.className = "exd-step warn"; winN.textContent = "۳"; winDesc.textContent = "هنوز شروع نشده است."; }
+    } else if (ph === "live") {
+      remain = S.ends - t; label = "تا پایان آزمون";
+      ratio = remain / Math.max(1, S.ends - S.starts);
+      chip.className = "exd-chip-state is-live"; stateText.textContent = "در حال برگزاری";
+      clockLbl.textContent = label;
+      if (winStep) { winStep.className = "exd-step ok"; winN.innerHTML = '<i class="bi bi-check-lg"></i>'; winDesc.textContent = "آزمون همین حالا باز است."; }
+    } else {
+      remain = 0; label = "آزمون پایان یافت"; ratio = 0;
+      chip.className = "exd-chip-state is-over"; stateText.textContent = "پایان‌یافته";
+      clockLbl.textContent = label;
+      if (winStep) { winStep.className = "exd-step off"; winN.innerHTML = '<i class="bi bi-x-lg"></i>'; winDesc.textContent = "بازهٔ آزمون بسته شده است."; }
+    }
+
+    clock.textContent = ph === "over" ? "۰۰:۰۰:۰۰" : fmt(remain);
+    if (mbClock) mbClock.textContent = ph === "over" ? "پایان" : fmt(remain);
+    if (mbLbl) mbLbl.textContent = ph === "soon" ? "تا شروع" : "تا پایان";
+    setRing(ratio);
+
+    const filled = Math.round(Math.max(0, Math.min(1, ph === "soon" ? ratio : 1 - ratio)) * BUB);
+    bubEls.forEach((b, i) => b.classList.toggle("on", i < filled));
+
+    if (S.activeId && activeLeft) {
+      const left = S.activeExpires - t;
+      activeLeft.textContent = left > 0 ? fmt(left) : "پایان یافته";
+    }
+    if (S.activeId && stubNote) stubNote.textContent = "تلاش در جریان · " + (S.activeExpires - t > 0 ? fmt(S.activeExpires - t) : "زمان تمام");
+
+    /* قفل زندهٔ دکمهٔ شروع */
+    if (primary && primary.tagName === "BUTTON" && !primary.disabled) {
+      const blocked = ph !== "live" || qs.length === 0;
+      if (blocked) {
+        primary.disabled = true;
+        primary.classList.remove("exd-cta--go");
+        primary.classList.add("exd-cta--off");
+        primary.innerHTML = '<i class="bi bi-lock-fill"></i> ' + (qs.length === 0 ? "سؤالی ثبت نشده" : ph === "soon" ? "هنوز شروع نشده" : "آزمون پایان یافت");
+      }
+    }
+    if (lastPhase && lastPhase !== ph) {
+      toast(ph === "live" ? "آزمون باز شد؛ می‌توانید شروع کنید." : ph === "over" ? "بازهٔ آزمون به پایان رسید." : "آزمون هنوز شروع نشده است.", ph === "live" ? "ok" : "");
+      if (ph === "over" && !S.activeId) setTimeout(() => location.reload(), 1600);
+    }
+    lastPhase = ph;
+  }
+  paint();
+  setInterval(paint, 1000);
+
+  /* ───────── Ripple ───────── */
+  if (!reduce) {
+    page.addEventListener("pointerdown", (e) => {
+      const btn = e.target.closest(".exd-cta:not(.exd-cta--off)");
+      if (!btn) return;
+      const r = btn.getBoundingClientRect(), d = Math.max(r.width, r.height);
+      const s = document.createElement("span");
+      s.className = "exd-ripple";
+      s.style.width = s.style.height = d + "px";
+      s.style.left = (e.clientX - r.left - d / 2) + "px";
+      s.style.top = (e.clientY - r.top - d / 2) + "px";
+      btn.appendChild(s);
+      setTimeout(() => s.remove(), 640);
+    });
+  }
+
+  /* ───────── شروع از نوار موبایل ───────── */
+  const mbStart = $("exdMbStart"), startForm = $("exdStartForm");
+  if (mbStart && startForm) {
+    mbStart.addEventListener("click", () => {
+      const main = $("exdPrimary");
+      if (main && main.disabled) { toast("در حال حاضر امکان شروع نیست.", "bad"); return; }
+      mbStart.disabled = true;
+      mbStart.innerHTML = '<i class="bi bi-hourglass-split"></i> در حال ورود…';
+      startForm.submit();
+    });
+  }
+  if (startForm) {
+    startForm.addEventListener("submit", () => {
+      const b = $("exdPrimary");
+      if (b && b.tagName === "BUTTON") { b.disabled = true; b.innerHTML = '<i class="bi bi-hourglass-split"></i> در حال ورود به محیط آزمون…'; }
+    });
+  }
+
+  /* ───────── فیلتر / جستجو / مرتب‌سازی تلاش‌ها ───────── */
+  const list = $("exdList");
+  const items = list ? Array.from(list.querySelectorAll(".exd-attempt")) : [];
+  const noMatch = $("exdNoMatch"), counter = $("exdAttemptCount");
+  const search = $("exdSearch"), filter = $("exdFilter"), sort = $("exdSort"), density = $("exdDensity");
+  const STATUS_FA = { submitted: "ثبت‌شده ثبت شده", in_progress: "در حال انجام", expired: "منقضی" };
+
+  function applyList() {
+    if (!items.length) return;
+    const q = (search && search.value || "").trim().toLowerCase();
+    const f = filter ? filter.value : "all";
+    let shown = 0;
+    items.forEach((el) => {
+      const st = el.dataset.status, graded = el.dataset.graded === "1";
+      let ok = f === "all" || (f === "graded" && graded) || (f === "pending" && !graded && st !== "in_progress") || f === st;
+      if (ok && q) {
+        const hay = (el.dataset.number + " " + st + " " + (STATUS_FA[st] || "") + " تلاش شماره " + el.dataset.number).toLowerCase();
+        ok = hay.indexOf(q) !== -1 || fa(el.dataset.number).indexOf(q) !== -1;
+      }
+      el.classList.toggle("hide", !ok);
+      if (ok) shown++;
+    });
+    const arr = items.slice();
+    const mode = sort ? sort.value : "new";
+    arr.sort((a, b) => {
+      if (mode === "old") return (+a.dataset.time) - (+b.dataset.time);
+      if (mode === "high") return (parseFloat(b.dataset.score) || -1) - (parseFloat(a.dataset.score) || -1);
+      if (mode === "low") {
+        const av = parseFloat(a.dataset.score), bv = parseFloat(b.dataset.score);
+        return (av < 0 ? Infinity : av) - (bv < 0 ? Infinity : bv);
+      }
+      return (+b.dataset.time) - (+a.dataset.time);
+    });
+    arr.forEach((el) => list.appendChild(el));
+    if (noMatch) { noMatch.style.display = shown ? "none" : "block"; list.appendChild(noMatch); }
+    if (counter) counter.textContent = fa(shown) + " از " + fa(S.maxAttempts);
+  }
+  if (search) search.addEventListener("input", applyList);
+  if (filter) filter.addEventListener("change", () => { applyList(); toast("فیلتر اعمال شد."); });
+  if (sort) sort.addEventListener("change", () => { applyList(); toast("مرتب‌سازی تغییر کرد."); });
+  if (density) {
+    const KEY = "exd-density";
+    const setD = (on) => {
+      list.classList.toggle("compact", on);
+      density.setAttribute("aria-pressed", on ? "true" : "false");
+      density.innerHTML = on ? '<i class="bi bi-arrows-expand"></i> راحت' : '<i class="bi bi-arrows-collapse"></i> فشرده';
+      try { localStorage.setItem(KEY, on ? "1" : "0"); } catch (e) {}
+    };
+    let saved = "0";
+    try { saved = localStorage.getItem(KEY) || "0"; } catch (e) {}
+    setD(saved === "1");
+    density.addEventListener("click", () => setD(!list.classList.contains("compact")));
+  }
+  applyList();
+
+  /* ───────── بروزرسانی وضعیت ───────── */
+  const refresh = $("exdRefresh");
+  if (refresh) refresh.addEventListener("click", () => {
+    paint(); applyList();
+    const i = refresh.querySelector("i");
+    if (i && !reduce) { i.style.transition = "transform .6s"; i.style.transform = "rotate(360deg)"; setTimeout(() => { i.style.transform = "none"; }, 620); }
+    toast("وضعیت آزمون بروزرسانی شد.", "ok");
+  });
+
+  /* ───────── افزودن به تقویم (ICS) ───────── */
+  const ics = $("exdIcs");
+  if (ics) ics.addEventListener("click", () => {
+    const stamp = (sec) => new Date(sec * 1000).toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+    const esc = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+    const body = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Smart Monitoring//Exam//FA", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+      "BEGIN:VEVENT",
+      "UID:exam-" + S.activeId + "-" + S.starts + "@smart-monitoring",
+      "DTSTAMP:" + stamp(Math.floor(nowMs() / 1000)),
+      "DTSTART:" + stamp(S.starts),
+      "DTEND:" + stamp(S.ends),
+      "SUMMARY:" + esc("آزمون: " + S.title),
+      "DESCRIPTION:" + esc("کلاس " + S.className + " — معلم " + S.teacher + " — زمان پاسخ‌گویی " + S.duration + " دقیقه — نمره کل " + S.totalScore),
+      "LOCATION:" + esc(S.className),
+      "BEGIN:VALARM", "TRIGGER:-PT15M", "ACTION:DISPLAY", "DESCRIPTION:" + esc("۱۵ دقیقه تا شروع آزمون"), "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR"
+    ].join("\r\n");
+    const url = URL.createObjectURL(new Blob([body], { type: "text/calendar;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = "exam-" + S.starts + ".ics";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast("رویداد تقویم دانلود شد.", "ok");
+  });
+
+  /* ───────── چاپ کارت ───────── */
+  const printBtn = $("exdPrint");
+  if (printBtn) printBtn.addEventListener("click", () => { toast("پیش‌نمایش چاپ کارت باز می‌شود."); setTimeout(() => window.print(), 260); });
+
+  /* ───────── کپی لینک ───────── */
+  const copyBtn = $("exdCopy");
+  if (copyBtn) copyBtn.addEventListener("click", async () => {
+    const link = location.href;
+    try {
+      if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(link); }
+      else {
+        const ta = document.createElement("textarea");
+        ta.value = link; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+      }
+      toast("لینک آزمون کپی شد.", "ok");
+    } catch (e) { toast("کپی ممکن نشد؛ لینک را دستی بردارید.", "bad"); }
+  });
+
+  /* ───────── میانبر صفحه‌کلید ───────── */
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (e.key === "/" && search) { e.preventDefault(); search.focus(); }
+    if (e.key.toLowerCase() === "r" && !e.ctrlKey && !e.metaKey && refresh) { e.preventDefault(); refresh.click(); }
+  });
+})();
+</script>
+{% endblock %}

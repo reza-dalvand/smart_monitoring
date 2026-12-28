@@ -35,3 +35,13 @@ services:
     logging:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }
+
+  face-worker:
+    build: .
+    container_name: sm-face-worker
+    env_file: .env
+    entrypoint: ["python", "manage.py", "face_worker"]
+    volumes: [ "./data:/app/data", "./media:/app/media", "./models:/app/models" ]
+    restart: unless-stopped
+    depends_on: { web: { condition: service_healthy } }
+    profiles: ["face"]   # فقط با --profile face بالا می‌آید

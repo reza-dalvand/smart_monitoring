@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}حضور و غیاب{% endblock %}
+{% block content %}
+<div class="page-breadcrumb">
+  <h1 class="breadcrumb-title"><i class="bi bi-person-check-fill"></i> درخواست‌های حضور</h1>
+  <a class="btn btn-primary btn-brand" href="{% url 'attendance:create' %}"><i class="bi bi-plus-lg"></i> درخواست جدید</a>
+</div>
+<div class="card card-panel">
+  <div class="table-responsive">
+    <table class="table table-panel align-middle">
+      <thead><tr><th>عنوان</th><th>کلاس</th><th>بازه</th><th>وضعیت</th><th class="text-end">عملیات</th></tr></thead>
+      <tbody>
+      {% for r in page %}
+        <tr>
+          <td><a href="{% url 'attendance:detail' r.pk %}"><strong>{{ r.title }}</strong></a></td>
+          <td>{{ r.classroom.name }}</td>
+          <td class="small">{{ r.starts_at|date:"m/d H:i" }} تا {{ r.ends_at|date:"m/d H:i" }}</td>
+          <td>{% if r.is_active %}<span class="badge bg-success">فعال</span>{% else %}<span class="badge bg-secondary">غیرفعال</span>{% endif %}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'attendance:edit' r.pk %}">ویرایش</a>
+            <form method="post" action="{% url 'attendance:toggle' r.pk %}" class="d-inline">{% csrf_token %}
+              <button class="btn btn-sm btn-outline-{% if r.is_active %}warning{% else %}success{% endif %}">{% if r.is_active %}غیرفعال{% else %}فعال{% endif %}</button></form>
+            <a class="btn btn-sm btn-outline-danger" href="{% url 'attendance:delete' r.pk %}">حذف</a>
+          </td>
+        </tr>
+      {% empty %}<tr><td colspan="5" class="text-center text-muted py-4">درخواستی نیست.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include 'includes/_pagination.html' %}
+</div>
+{% endblock %}

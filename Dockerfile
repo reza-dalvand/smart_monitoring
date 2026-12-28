@@ -8,12 +8,15 @@ ARG PIP_INDEX_URL=https://mirror-pypi.runflare.com/simple
 ARG PIP_TRUSTED_HOST=mirror-pypi.runflare.com
 ENV PIP_INDEX_URL=${PIP_INDEX_URL} PIP_TRUSTED_HOST=${PIP_TRUSTED_HOST}
 
-COPY requirements.txt ./
+COPY requirements.txt requirements-face.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
-
-COPY . .
-RUN useradd -m app && mkdir -p /app/data /app/media /app/staticfiles \
-    && chown -R app:app /app
+ARG INSTALL_FACE=false
+RUN if [ "$INSTALL_FACE" = "true" ]; then \
+      apt-get update && apt-get install -y --no-install-recommends build-essential libglib2.0-0 libgomp1 \
+      && pip install --no-cache-dir cython \
+      && pip install --no-cache-dir --no-build-isolation -r requirements-face.txt \
+      && rm -rf /var/lib/apt/lists/* ; fi
+RUN useradd -m app && mkdir -p /app/data /app/media /app/staticfiles /app/models && chown -R app:app /app
 USER app
 
 EXPOSE 8010

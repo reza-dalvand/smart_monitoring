@@ -14,6 +14,8 @@ urlpatterns = [
     path("exams/", include("examinations.urls", namespace="exams")),
     path("my/exams/", include("examinations.student_urls", namespace="my_exams")),
     path("api/exams/", include("examinations.api_urls", namespace="exam_api")),
+    path("attendance/", include("attendance.urls", namespace="attendance")),
+    path("my/attendance/", include("attendance.student_urls", namespace="my_attendance")),
+    path("face/", include("face.urls", namespace="face")),
     path("", include("dashboard.urls", namespace="dashboard")),
-    # فازهای بعد: classrooms/ assignments/ exams/ attendance/
 ]

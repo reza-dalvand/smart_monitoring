@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}حذف درخواست{% endblock %}
+{% block content %}
+<div class="card card-panel mx-auto" style="max-width:560px">
+  <h5 class="text-danger"><i class="bi bi-exclamation-triangle-fill"></i> حذف «{{ req.title }}»</h5>
+  {% if has_subs %}<p>دارای ارسال است؛ حذف نمی‌شود و غیرفعال می‌گردد.</p>{% else %}<p>ارسالی ندارد و کامل حذف می‌شود.</p>{% endif %}
+  <form method="post">{% csrf_token %}
+    <button class="btn btn-danger">{% if has_subs %}غیرفعال‌سازی{% else %}حذف قطعی{% endif %}</button>
+    <a class="btn btn-link" href="{% url 'my_attendance:list' %}">انصراف</a>
+  </form>
+</div>
+{% endblock %}

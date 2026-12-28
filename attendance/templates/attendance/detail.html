@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}{{ req.title }}{% endblock %}
+{% block content %}
+<div class="page-breadcrumb">
+  <h1 class="breadcrumb-title"><i class="bi bi-person-check-fill"></i> {{ req.title }}</h1>
+  <div>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'attendance:edit' req.pk %}">ویرایش</a>
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'attendance:list' %}">بازگشت</a>
+  </div>
+</div>
+<div class="card card-panel">
+  <div class="table-responsive">
+    <table class="table table-panel align-middle">
+      <thead><tr><th>دانش‌آموز</th><th>وضعیت ارسال</th><th>رأی معلم</th><th>تصاویر</th><th class="text-end">عملیات</th></tr></thead>
+      <tbody>
+      {% for row in roster %}
+        <tr>
+          <td>{{ row.student.get_full_name|default:row.student.username }}</td>
+          <td>{% if row.submission %}{{ row.submission.get_status_display }}{% else %}<span class="badge bg-secondary">ارسال‌نشده</span>{% endif %}</td>
+          <td>{% if row.submission %}{{ row.submission.get_verdict_display }}{% else %}—{% endif %}</td>
+          <td>{% if row.submission %}{{ row.submission.images.count }}{% else %}0{% endif %}</td>
+          <td class="text-end">
+            {% if row.submission %}
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'attendance:review' req.pk row.submission.pk %}">بررسی</a>
+              {% if row.submission.status == 'finalized' %}
+              <form method="post" action="{% url 'attendance:reopen' req.pk row.submission.pk %}" class="d-inline" data-confirm="ارسال باز شود؟">{% csrf_token %}
+                <button class="btn btn-sm btn-outline-warning">بازکردن</button></form>
+              {% endif %}
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+      {% empty %}<tr><td colspan="5" class="text-center text-muted py-4">دانش‌آموزی نیست.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

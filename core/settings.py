@@ -15,7 +15,7 @@ ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "localhost,127.0.
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
 
 INSTALLED_APPS = [
-    "django.contrib.admin",          # فقط برای superuser عملیاتی؛ نقش system دسترسی ندارد
+    "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -30,10 +30,19 @@ INSTALLED_APPS = [
     "grading",
     "ai_grading",
     "attendance",
+    "face",                      # ← اضافه شود
     "dashboard",
 
     "django_bootstrap5",
 ]
+
+# ── face (اختیاری/کمکی) ──
+FACE_ENABLED = _env_bool("FACE_ENABLED", "0")
+FACE_MOCK = _env_bool("FACE_MOCK", "0")
+FACE_MATCH_THRESHOLD = float(os.getenv("FACE_MATCH_THRESHOLD", "0.45"))
+FACE_MODEL_NAME = os.getenv("FACE_MODEL_NAME", "buffalo_l")
+FACE_MODEL_ROOT = os.getenv("FACE_MODEL_ROOT", str(BASE_DIR / "models"))
+
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -146,3 +155,10 @@ AI_ESSAY_GRADING = {
     "PROVIDER": os.getenv("AI_PROVIDER", "gapgpt"),
 }
 AI_RATE_LIMIT = {"REQUESTS_PER_MINUTE": 10, "REQUESTS_PER_HOUR": 100}
+
+
+FACE_ENABLED = _env_bool("FACE_ENABLED", "0")
+FACE_MOCK = _env_bool("FACE_MOCK", "0")
+FACE_MATCH_THRESHOLD = float(os.getenv("FACE_MATCH_THRESHOLD", "0.45"))
+FACE_MODEL_NAME = os.getenv("FACE_MODEL_NAME", "buffalo_l")
+FACE_MODEL_ROOT = os.getenv("FACE_MODEL_ROOT", str(BASE_DIR / "models"))

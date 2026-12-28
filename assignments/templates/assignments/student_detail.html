@@ -24,7 +24,7 @@
 {% endif %}
 
 {% if not gate_ok %}
-  <div class="alert alert-warning">برای ارسال پاسخ، ابتدا باید <a href="/attendance/">حضور و غیاب</a> را ثبت نهایی کنید.</div>
+    <a href="{% url 'my_attendance:detail' assignment.attendance_request.pk %}">حضور و غیاب</a> را ثبت نهایی کنید.</div>
 {% elif can_submit %}
   <div class="card card-panel">
     <h6 class="mb-2">{% if submission %}ارسال مجدد{% else %}ارسال پاسخ{% endif %}</h6>

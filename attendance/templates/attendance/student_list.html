@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}حضور و غیاب من{% endblock %}
+{% block content %}
+<div class="page-breadcrumb"><h1 class="breadcrumb-title"><i class="bi bi-camera-fill"></i> حضور و غیاب {{ membership.classroom.name }}</h1></div>
+<div class="row g-3">
+  {% for item in items %}
+  <div class="col-12 col-md-6">
+    <div class="card card-panel h-100">
+      <h6 class="mb-1"><a href="{% url 'my_attendance:detail' item.req.pk %}">{{ item.req.title }}</a></h6>
+      <p class="small text-muted mb-2">{{ item.req.starts_at|date:"m/d H:i" }} تا {{ item.req.ends_at|date:"m/d H:i" }}</p>
+      {% if item.submission %}
+        <span class="badge {% if item.submission.status == 'finalized' %}bg-success{% else %}bg-secondary{% endif %}">{{ item.submission.get_status_display }}</span>
+        <span class="badge bg-info">{{ item.submission.get_verdict_display }}</span>
+      {% else %}<span class="badge bg-secondary">ارسال‌نشده</span>{% endif %}
+    </div>
+  </div>
+  {% empty %}<div class="col-12"><div class="card card-panel text-center text-muted py-5">درخواست فعالی نیست.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}
