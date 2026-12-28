@@ -4,7 +4,6 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts import services
-from accounts.models import TeacherProfile
 from classrooms.models import Classroom, ClassroomMembership
 
 User = get_user_model()
@@ -53,7 +52,9 @@ class SystemPanelTests(TestCase):
         self.assertNotEqual(self.client.get("/admin/").status_code, 200)
 
     def test_only_system_can_create_teacher(self):
-        make_teacher("t1")
+        t1 = make_teacher("t1")
+        t1.teacher_profile.must_change_password = False
+        t1.teacher_profile.save(update_fields=["must_change_password"])
         self.client.login(username="t1", password="Str0ng!Pass99")
         self.assertEqual(self.client.get(reverse("system:teacher_list")).status_code, 403)
         self.client.logout()

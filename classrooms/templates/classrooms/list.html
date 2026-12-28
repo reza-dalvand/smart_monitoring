@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}کلاس‌های من{% endblock %}
+{% block content %}
+<div class="page-breadcrumb">
+  <h1 class="breadcrumb-title"><i class="bi bi-people-fill"></i> کلاس‌های من</h1>
+  <a class="btn btn-primary btn-brand" href="{% url 'classrooms:create' %}"><i class="bi bi-plus-lg"></i> کلاس جدید</a>
+</div>
+<div class="card card-panel">
+  <form class="row g-2 mb-3" method="get">
+    <div class="col-8 col-md-4"><input class="form-control" name="q" value="{{ q }}" placeholder="جستجوی نام کلاس…"></div>
+    <div class="col-auto"><button class="btn btn-outline-primary">جستجو</button></div>
+  </form>
+  <div class="table-responsive">
+    <table class="table table-panel align-middle">
+      <thead><tr><th>نام کلاس</th><th>دانش‌آموزان</th><th>وضعیت</th><th class="text-end">عملیات</th></tr></thead>
+      <tbody>
+      {% for c in page %}
+        <tr>
+          <td><a href="{% url 'classrooms:detail' c.pk %}"><strong>{{ c.name }}</strong></a></td>
+          <td><span class="badge bg-primary">{{ c.students_count }}</span></td>
+          <td>{% if c.is_active %}<span class="badge bg-success">فعال</span>{% else %}<span class="badge bg-secondary">غیرفعال</span>{% endif %}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'classrooms:detail' c.pk %}">دانش‌آموزان</a>
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'classrooms:edit' c.pk %}">ویرایش</a>
+            <form method="post" action="{% url 'classrooms:toggle' c.pk %}" class="d-inline">{% csrf_token %}
+              <button class="btn btn-sm btn-outline-{% if c.is_active %}warning{% else %}success{% endif %}">{% if c.is_active %}غیرفعال{% else %}فعال{% endif %}</button></form>
+            <a class="btn btn-sm btn-outline-danger" href="{% url 'classrooms:delete' c.pk %}">حذف</a>
+          </td>
+        </tr>
+      {% empty %}<tr><td colspan="4" class="text-center text-muted py-4">کلاسی نساخته‌اید.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include 'includes/_pagination.html' %}
+</div>
+{% endblock %}

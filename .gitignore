@@ -73,6 +73,7 @@ desktop.ini
 # ── Environment / Secrets ──────────────────────────────────────────
 .env
 .env.*
+!.env.example
 .env.local
 *.pem
 *.key

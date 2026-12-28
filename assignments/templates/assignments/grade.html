@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+{% block title %}تصحیح پاسخ{% endblock %}
+{% block content %}
+<div class="page-breadcrumb">
+  <h1 class="breadcrumb-title"><i class="bi bi-pencil-square"></i> پاسخ {{ submission.student.get_full_name }}</h1>
+  <a class="btn btn-outline-primary btn-sm" href="{% url 'assignments:detail' assignment.pk %}">بازگشت</a>
+</div>
+<div class="row g-3">
+  <div class="col-12 col-lg-7">
+    <div class="card card-panel mb-3">
+      <h6 class="mb-2">پاسخ دانش‌آموز</h6>
+      {% if submission.text %}<p>{{ submission.text|linebreaksbr }}</p>{% else %}<p class="text-muted">متنی ثبت نشده.</p>{% endif %}
+      <hr>
+      <h6 class="mb-2">فایل‌ها</h6>
+      {% for f in submission.files.all %}
+        <a class="btn btn-sm btn-outline-secondary mb-1" href="{% url 'assignments:file_download' f.pk %}">
+          <i class="bi bi-download"></i> {{ f.original_name }}</a>
+      {% empty %}<p class="text-muted">فایلی ارسال نشده.</p>{% endfor %}
+    </div>
+    <div class="card card-panel">
+      <h6 class="mb-2">تاریخچه نمرات</h6>
+      <ul class="list-unstyled small mb-0">
+        {% for h in history %}<li>{{ h.created_at|date:"Y/m/d H:i" }} — {{ h.old_score|default:"—" }} ← {{ h.new_score|default:"حذف" }} ({{ h.reason }})</li>
+        {% empty %}<li class="text-muted">تاریخچه‌ای نیست.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-12 col-lg-5">
+    <div class="card card-panel">
+      <h6 class="mb-2">ثبت نمره (حداکثر {{ assignment.total_score }})</h6>
+      <form method="post" novalidate>{% csrf_token %}{% bootstrap_form form %}
+        <button class="btn btn-primary btn-brand">ثبت نمره</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

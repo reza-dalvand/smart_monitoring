@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}نتیجه آزمون{% endblock %}
+{% block content %}
+<div class="page-breadcrumb">
+  <h1 class="breadcrumb-title"><i class="bi bi-award"></i> نتیجه {{ exam.title }}</h1>
+  <a class="btn btn-outline-primary btn-sm" href="{% url 'my_exams:detail' exam.pk %}">بازگشت</a>
+</div>
+{% if not visible %}
+  <div class="alert alert-info">نتایج این آزمون هنوز منتشر نشده است.</div>
+{% else %}
+  <div class="row g-3 mb-3">
+    {% include 'includes/_stat.html' with icon='bi-check-circle' label='چهارگزینه‌ای' value=attempt.mcq_score %}
+    {% include 'includes/_stat.html' with icon='bi-pencil' label='تشریحی' value=attempt.essay_score|default:'در انتظار' %}
+    {% include 'includes/_stat.html' with icon='bi-award' label='نمره کل' value=attempt.total_score %}
+  </div>
+  <div class="card card-panel">
+    <div class="table-responsive">
+      <table class="table table-panel align-middle">
+        <thead><tr><th>سؤال</th><th>پاسخ شما</th><th>وضعیت</th><th>نمره</th><th>بازخورد</th></tr></thead>
+        <tbody>
+        {% for row in rows %}
+          <tr>
+            <td>{{ row.answer.question.text|truncatechars:50 }}</td>
+            <td>{% if row.answer.question.kind == 'mcq' %}{{ row.answer.selected_option.text|default:'—' }}{% else %}{{ row.answer.text|truncatechars:40|default:'—' }}{% endif %}</td>
+            <td>
+              {% if row.answer.question.kind == 'mcq' %}
+                {% if row.answer.is_correct %}<span class="badge bg-success">صحیح</span>{% else %}<span class="badge bg-danger">نادرست</span>{% endif %}
+                {% if row.correct_text %}<div class="small text-muted">پاسخ صحیح: {{ row.correct_text }}</div>{% endif %}
+              {% elif row.answer.final_score is not None %}<span class="badge bg-success">تصحیح‌شده</span>
+              {% else %}<span class="badge bg-secondary">در انتظار تصحیح</span>{% endif %}
+            </td>
+            <td>{{ row.answer.final_score|default:'—' }}</td>
+            <td class="small">{{ row.answer.feedback|default:'—' }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

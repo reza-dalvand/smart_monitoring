@@ -1,0 +1,23 @@
+.exam-body{background:var(--bg-light);overflow-x:hidden}
+.exam-player{position:relative;max-width:860px;margin:0 auto;padding:20px 16px;min-height:100vh}
+.exam-protect{user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}
+.exam-topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.exam-countdown{background:var(--primary-color);color:#fff;padding:8px 16px;border-radius:10px;font-weight:700;font-variant-numeric:tabular-nums}
+.exam-countdown.danger{background:var(--danger-color)}
+.exam-progress{font-size:.85rem;color:var(--text-light)}
+.question-card{position:relative;background:#fff;border-radius:14px;box-shadow:var(--shadow-sm);padding:24px;z-index:1}
+.question-text{font-size:1.05rem;line-height:2;margin-bottom:18px}
+.question-img{max-width:100%;border-radius:10px;margin-bottom:14px}
+.option-stage{position:relative;min-height:120px;display:flex;align-items:center;justify-content:center;background:var(--bg-light);border-radius:12px;padding:18px;margin-bottom:14px}
+.option-shield{position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(26,35,126,.03),rgba(26,35,126,.03) 12px,transparent 12px,transparent 24px);border-radius:12px;pointer-events:none}
+.option-text{position:relative;z-index:1;font-size:1.05rem;text-align:center;line-height:1.9}
+.option-text.selected{color:var(--primary-color);font-weight:700}
+.option-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.option-counter{font-size:.85rem;color:var(--text-light)}
+.exam-actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.essay-input{width:100%;min-height:160px;user-select:text;-webkit-user-select:text}
+.save-indicator{font-size:.8rem;color:var(--success-color);min-height:1.2em}
+.watermark{position:fixed;inset:0;z-index:0;pointer-events:none;display:flex;flex-wrap:wrap;align-content:flex-start;gap:60px 40px;padding:40px;transform:rotate(-28deg);opacity:.06;overflow:hidden}
+.watermark span{white-space:nowrap;font-size:1rem;font-weight:700;color:var(--primary-dark)}
+@media print{.exam-player,.watermark{display:none!important}body::after{content:"چاپ صفحه آزمون مجاز نیست.";display:block;padding:40px;font-family:'Vazirmatn'}}
+@media (max-width:576px){.question-card{padding:16px}.question-text{font-size:.98rem}}

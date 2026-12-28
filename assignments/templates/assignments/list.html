@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}تکالیف{% endblock %}
+{% block content %}
+<div class="page-breadcrumb">
+  <h1 class="breadcrumb-title"><i class="bi bi-file-earmark-text-fill"></i> تکالیف</h1>
+  <a class="btn btn-primary btn-brand" href="{% url 'assignments:create' %}"><i class="bi bi-plus-lg"></i> تکلیف جدید</a>
+</div>
+<div class="card card-panel">
+  <form class="row g-2 mb-3" method="get">
+    <div class="col-8 col-md-4"><input class="form-control" name="q" value="{{ q }}" placeholder="جستجوی عنوان…"></div>
+    <div class="col-auto"><button class="btn btn-outline-primary">جستجو</button></div>
+  </form>
+  <div class="table-responsive">
+    <table class="table table-panel align-middle">
+      <thead><tr><th>عنوان</th><th>کلاس</th><th>مهلت</th><th>ارسال‌ها</th><th>وضعیت</th><th class="text-end">عملیات</th></tr></thead>
+      <tbody>
+      {% for a in page %}
+        <tr>
+          <td><a href="{% url 'assignments:detail' a.pk %}"><strong>{{ a.title }}</strong></a></td>
+          <td>{{ a.classroom.name }}</td>
+          <td>{{ a.due_at|date:"Y/m/d H:i" }}</td>
+          <td><span class="badge bg-primary">{{ a.submissions_count }}</span> <span class="badge bg-success">{{ a.graded_count }} نمره</span></td>
+          <td>{% if a.is_active %}<span class="badge bg-success">فعال</span>{% else %}<span class="badge bg-secondary">غیرفعال</span>{% endif %}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'assignments:edit' a.pk %}">ویرایش</a>
+            <form method="post" action="{% url 'assignments:toggle' a.pk %}" class="d-inline">{% csrf_token %}
+              <button class="btn btn-sm btn-outline-{% if a.is_active %}warning{% else %}success{% endif %}">{% if a.is_active %}غیرفعال{% else %}فعال{% endif %}</button></form>
+            <a class="btn btn-sm btn-outline-danger" href="{% url 'assignments:delete' a.pk %}">حذف</a>
+          </td>
+        </tr>
+      {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">تکلیفی نساخته‌اید.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include 'includes/_pagination.html' %}
+</div>
+{% endblock %}

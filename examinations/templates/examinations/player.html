@@ -1,0 +1,55 @@
+{% extends 'examinations/base_exam.html' %}
+{% load jalali %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block content %}
+<div class="watermark" aria-hidden="true">
+  {% for i in "12345678901234" %}<span>{{ exam.title }} · {% server_jalali_now %} · {{ attempt.student.get_full_name }}</span>{% endfor %}
+</div>
+<div class="exam-player" id="examPlayer"
+     data-kind="{{ question.kind }}" data-selected="{{ answer.selected_option.order|default:'' }}"
+     data-remaining="{{ remaining }}"
+     data-option-url="{% url 'exam_api:option' attempt.pk question.pk 0 %}"
+     data-save-url="{% url 'exam_api:save' attempt.pk question.pk %}"
+     data-submit-url="{% url 'exam_api:submit' attempt.pk %}">
+  {% csrf_token %}
+  <div class="exam-topbar">
+    <div class="exam-countdown" id="countdown">--:--</div>
+    <div class="exam-progress">سؤال {{ index|add:1 }} از {{ total }} · {{ exam.title }}</div>
+  </div>
+
+  <div class="question-card">
+    <div class="exam-protect">
+      {% if question.image %}<img class="question-img" src="{% url 'exam_api:question_image' question.pk %}" alt="">{% endif %}
+      <div class="question-text">{{ question.text|linebreaksbr }}</div>
+    </div>
+
+    {% if question.kind == 'mcq' %}
+      <div class="exam-protect">
+        <div class="option-stage"><div class="option-shield"></div><div class="option-text" id="optionText">…</div></div>
+        <div class="option-nav">
+          <button class="btn btn-outline-secondary btn-sm" id="optPrev"><i class="bi bi-chevron-right"></i> گزینه قبلی</button>
+          <span class="option-counter" id="optionCounter"></span>
+          <button class="btn btn-outline-secondary btn-sm" id="optNext">گزینه بعدی <i class="bi bi-chevron-left"></i></button>
+        </div>
+        <button class="btn btn-primary btn-brand w-100" id="optSelect">انتخاب همین گزینه</button>
+      </div>
+    {% else %}
+      {% if question.allow_text %}
+        <textarea class="form-control essay-input mb-2" id="essayText" placeholder="پاسخ تشریحی خود را بنویسید…">{{ answer.text }}</textarea>
+      {% endif %}
+      {% if question.allow_file %}
+        <input type="file" class="form-control mb-2" id="essayFile">
+      {% endif %}
+    {% endif %}
+    <div class="save-indicator" id="saveIndicator"></div>
+  </div>
+
+  <div class="exam-actions">
+    <div>
+      {% if index > 0 %}<a class="btn btn-outline-primary" href="?q={{ index|add:-1 }}">سؤال قبلی</a>{% endif %}
+      {% if index < total|add:-1 %}<a class="btn btn-outline-primary" href="?q={{ index|add:1 }}">سؤال بعدی</a>{% endif %}
+    </div>
+    <button class="btn btn-success" id="submitBtn"><i class="bi bi-check-circle"></i> ثبت نهایی آزمون</button>
+  </div>
+</div>
+{% endblock %}

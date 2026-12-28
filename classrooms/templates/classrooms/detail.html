@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}{{ classroom.name }}{% endblock %}
+{% block content %}
+<div class="page-breadcrumb">
+  <h1 class="breadcrumb-title"><i class="bi bi-people-fill"></i> {{ classroom.name }}
+    {% if not classroom.is_active %}<span class="badge bg-secondary ms-2">غیرفعال</span>{% endif %}</h1>
+  <div>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'classrooms:edit' classroom.pk %}">ویرایش</a>
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'classrooms:list' %}">بازگشت</a>
+  </div>
+</div>
+{% if classroom.description %}<div class="card card-panel mb-3">{{ classroom.description|linebreaksbr }}</div>{% endif %}
+<div class="card card-panel">
+  <h6 class="mb-3"><i class="bi bi-person-lines-fill text-primary"></i> دانش‌آموزان کلاس</h6>
+  <div class="table-responsive">
+    <table class="table table-panel align-middle">
+      <thead><tr><th>نام</th><th>نام کاربری</th><th>تاریخ عضویت</th><th class="text-end">عملیات</th></tr></thead>
+      <tbody>
+      {% for m in page %}
+        <tr>
+          <td>{{ m.student.get_full_name|default:"—" }}</td>
+          <td><code>{{ m.student.username }}</code></td>
+          <td>{{ m.joined_at|date:"Y/m/d" }}</td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-danger" href="{% url 'classrooms:remove_student' classroom.pk m.student.pk %}">حذف از کلاس</a></td>
+        </tr>
+      {% empty %}<tr><td colspan="4" class="text-center text-muted py-4">دانش‌آموزی در این کلاس نیست.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include 'includes/_pagination.html' %}
+</div>
+{% endblock %}

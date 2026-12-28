@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}گزارش {{ exam.title }}{% endblock %}
+{% block content %}
+<div class="page-breadcrumb">
+  <h1 class="breadcrumb-title"><i class="bi bi-graph-up"></i> گزارش {{ exam.title }}</h1>
+  <a class="btn btn-outline-primary btn-sm" href="{% url 'exams:detail' exam.pk %}">بازگشت</a>
+</div>
+<div class="row g-3 mb-3">
+  {% include 'includes/_stat.html' with icon='bi-people' label='کل دانش‌آموزان' value=stats.total_students %}
+  {% include 'includes/_stat.html' with icon='bi-person-check' label='شرکت‌کنندگان' value=stats.participants %}
+  {% include 'includes/_stat.html' with icon='bi-person-x' label='غایبان' value=stats.absentees %}
+  {% include 'includes/_stat.html' with icon='bi-calculator' label='میانگین' value=stats.avg|default:'—' %}
+  {% include 'includes/_stat.html' with icon='bi-arrow-up' label='بالاترین' value=stats.max|default:'—' %}
+  {% include 'includes/_stat.html' with icon='bi-arrow-down' label='پایین‌ترین' value=stats.min|default:'—' %}
+</div>
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <div class="card card-panel h-100">
+      <h6 class="mb-3">توزیع نمرات</h6>
+      {% for d in distribution %}
+        <div class="d-flex align-items-center gap-2 mb-2 small">
+          <span style="width:70px">{{ d.label }}</span>
+          <div class="flex-grow-1" style="background:var(--bg-light);border-radius:6px;height:18px">
+            <div style="width:{{ d.pct }}%;background:var(--primary-color);height:18px;border-radius:6px"></div>
+          </div>
+          <span>{{ d.count }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="card card-panel h-100">
+      <h6 class="mb-3">وضعیت تشریحی</h6>
+      <p class="small mb-1">کل: {{ essay_status.total }} · تصحیح‌شده: {{ essay_status.graded }}</p>
+      <p class="small mb-1">در صف/در حال: {{ essay_status.pending_jobs }} · ناموفق: {{ essay_status.failed_jobs }}</p>
+      <hr>
+      <h6 class="mb-2">درصد صحیح چهارگزینه‌ای</h6>
+      {% for m in mcq_stats %}
+        <p class="small mb-1">{{ m.question.text|truncatechars:40 }} — <strong>{{ m.pct }}%</strong> ({{ m.total }} پاسخ)</p>
+      {% empty %}<p class="small text-muted">سؤال چهارگزینه‌ای نیست.</p>{% endfor %}
+    </div>
+  </div>
+</div>
+<div class="card card-panel mt-3">
+  <h6 class="mb-3">تلاش‌ها</h6>
+  <div class="table-responsive">
+    <table class="table table-panel align-middle">
+      <thead><tr><th>دانش‌آموز</th><th>وضعیت</th><th>نمره کل</th><th class="text-end">عملیات</th></tr></thead>
+      <tbody>
+      {% for a in attempts %}
+        <tr>
+          <td>{{ a.student.get_full_name|default:a.student.username }}</td>
+          <td>{{ a.get_status_display }}</td>
+          <td>{{ a.total_score|default:'—' }}</td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'exams:attempt_review' exam.pk a.pk %}">بازبینی</a></td>
+        </tr>
+      {% empty %}<tr><td colspan="4" class="text-center text-muted py-4">تلاشی ثبت نشده.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

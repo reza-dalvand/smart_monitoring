@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}انتخاب کلاس{% endblock %}
+{% block content %}
+<div class="page-breadcrumb">
+  <h1 class="breadcrumb-title"><i class="bi bi-people-fill"></i> کلاس‌های {{ teacher.get_full_name|default:teacher.username }}</h1>
+  <a class="btn btn-outline-primary btn-sm" href="{% url 'onboarding:teachers' %}">بازگشت</a>
+</div>
+<div class="alert alert-info">مرحله ۲ از ۲ — یک کلاس را انتخاب کنید. پس از ثبت، امکان تغییر شخصی وجود ندارد.</div>
+<div class="row g-3">
+  {% for c in classes %}
+  <div class="col-12 col-md-6 col-lg-4">
+    <div class="card card-panel h-100">
+      <h6 class="mb-1"><i class="bi bi-people-fill text-primary"></i> {{ c.name }}</h6>
+      {% if c.description %}<p class="text-muted small">{{ c.description|truncatechars:80 }}</p>{% endif %}
+      <a class="btn btn-primary btn-brand btn-sm mt-auto" href="{% url 'onboarding:join' c.pk %}">انتخاب این کلاس</a>
+    </div>
+  </div>
+  {% empty %}<div class="col-12"><div class="card card-panel text-center text-muted py-5">این معلم کلاس فعالی ندارد.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

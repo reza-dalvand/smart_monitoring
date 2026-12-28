@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}تأیید عضویت{% endblock %}
+{% block content %}
+<div class="card card-panel mx-auto" style="max-width:520px">
+  <h5 class="text-primary"><i class="bi bi-check-circle-fill"></i> تأیید عضویت در «{{ classroom.name }}»</h5>
+  <p class="mb-1">معلم: <strong>{{ classroom.teacher.get_full_name|default:classroom.teacher.username }}</strong></p>
+  <div class="alert alert-warning mt-3">پس از ثبت نهایی، نمی‌توانید شخصاً از کلاس خارج شوید یا کلاس دیگری انتخاب کنید؛ تغییر فقط توسط معلم انجام می‌شود.</div>
+  <form method="post">{% csrf_token %}
+    <button class="btn btn-primary btn-brand">ثبت عضویت</button>
+    <a class="btn btn-link" href="{% url 'onboarding:classes' classroom.teacher.pk %}">انصراف</a>
+  </form>
+</div>
+{% endblock %}

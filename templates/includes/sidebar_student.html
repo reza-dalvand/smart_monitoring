@@ -13,8 +13,9 @@
       <span class="menu-item-text">داشبورد</span></a>
     <a class="menu-item" href="/exams/"><span class="menu-item-icon"><i class="bi bi-journal-check"></i></span>
       <span class="menu-item-text">آزمون‌ها</span><span class="menu-badge">فاز ۴</span></a>
-    <a class="menu-item" href="/assignments/"><span class="menu-item-icon"><i class="bi bi-file-earmark-text-fill"></i></span>
-      <span class="menu-item-text">تکالیف</span><span class="menu-badge">فاز ۳</span></a>
+    <a class="menu-item {% if request.resolver_match.namespace == 'my_assignments' %}active{% endif %}" href="{% url 'my_assignments:list' %}">
+      <span class="menu-item-icon"><i class="bi bi-file-earmark-text-fill"></i></span>
+      <span class="menu-item-text">تکالیف</span></a>
     <a class="menu-item" href="/attendance/"><span class="menu-item-icon"><i class="bi bi-camera-fill"></i></span>
       <span class="menu-item-text">حضور و غیاب</span><span class="menu-badge">فاز ۶</span></a>
     <a class="menu-item" href="/grades/"><span class="menu-item-icon"><i class="bi bi-graph-up"></i></span>

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}حذف کلاس{% endblock %}
+{% block content %}
+<div class="card card-panel mx-auto" style="max-width:560px">
+  <h5 class="text-danger"><i class="bi bi-exclamation-triangle-fill"></i> حذف «{{ classroom.name }}»</h5>
+  {% if has_records %}
+    <p>این کلاس دارای سابقه (دانش‌آموز/تکلیف/آزمون/حضور) است؛ <strong>حذف نمی‌شود</strong> و فقط غیرفعال می‌گردد تا سوابق حفظ شوند.</p>
+  {% else %}
+    <p>این کلاس هیچ سابقه‌ای ندارد و به‌طور کامل حذف خواهد شد.</p>
+  {% endif %}
+  <form method="post">{% csrf_token %}
+    <button class="btn btn-danger">{% if has_records %}غیرفعال‌سازی{% else %}حذف قطعی{% endif %}</button>
+    <a class="btn btn-link" href="{% url 'classrooms:list' %}">انصراف</a>
+  </form>
+</div>
+{% endblock %}

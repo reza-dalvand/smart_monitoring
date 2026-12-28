@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-breadcrumb"><h1 class="breadcrumb-title"><i class="bi bi-file-earmark-text-fill"></i> {{ title }}</h1></div>
+<div class="card card-panel mx-auto" style="max-width:680px">
+  <form method="post" novalidate>{% csrf_token %}{% bootstrap_form form %}
+    <button class="btn btn-primary btn-brand">ذخیره</button>
+    <a class="btn btn-link" href="{% url 'assignments:list' %}">انصراف</a>
+  </form>
+</div>
+{% endblock %}

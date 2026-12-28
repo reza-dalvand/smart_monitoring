@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block content %}
+<div class="page-breadcrumb">
+  <h1 class="breadcrumb-title"><i class="bi bi-journal-check"></i> {{ exam.title }}</h1>
+  <div>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'exams:edit' exam.pk %}">ویرایش</a>
+    <a class="btn btn-primary btn-brand btn-sm" href="{% url 'exams:question_create' exam.pk %}"><i class="bi bi-plus-lg"></i> سؤال</a>
+    <a class="btn btn-outline-info btn-sm" href="{% url 'exams:report' exam.pk %}">گزارش آزمون</a>
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'exams:list' %}">بازگشت</a>
+  </div>
+</div>
+<div class="card card-panel mb-3 small">
+  <div class="d-flex flex-wrap gap-4">
+    <div>کلاس: <strong>{{ exam.classroom.name }}</strong></div>
+    <div>شروع: {{ exam.starts_at|date:"Y/m/d H:i" }}</div>
+    <div>پایان: {{ exam.ends_at|date:"Y/m/d H:i" }}</div>
+    <div>زمان: {{ exam.duration_minutes }} دقیقه</div>
+    <div>تلاش‌ها: {{ attempts_count }}</div>
+    {% if exam.require_attendance %}<div><span class="badge bg-warning text-dark">نیازمند حضور</span></div>{% endif %}
+  </div>
+</div>
+<div class="card card-panel">
+  <h6 class="mb-3">سؤال‌ها</h6>
+  <div class="table-responsive">
+    <table class="table table-panel align-middle">
+      <thead><tr><th>#</th><th>نوع</th><th>صورت سؤال</th><th>بارم</th><th class="text-end">عملیات</th></tr></thead>
+      <tbody>
+      {% for q in questions %}
+        <tr>
+          <td>{{ q.order }}</td>
+          <td>{% if q.kind == 'mcq' %}<span class="badge bg-primary">چهارگزینه‌ای</span>{% else %}<span class="badge bg-info">تشریحی</span>{% endif %}</td>
+          <td>{{ q.text|truncatechars:60 }}</td><td>{{ q.score }}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'exams:question_edit' exam.pk q.pk %}">ویرایش</a>
+            <form method="post" action="{% url 'exams:question_delete' exam.pk q.pk %}" class="d-inline" data-confirm="سؤال حذف شود؟">{% csrf_token %}
+              <button class="btn btn-sm btn-outline-danger">حذف</button></form>
+          </td>
+        </tr>
+      {% empty %}<tr><td colspan="5" class="text-center text-muted py-4">سؤالی ثبت نشده.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

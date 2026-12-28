@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+{% block title %}{{ assignment.title }}{% endblock %}
+{% block content %}
+<div class="page-breadcrumb">
+  <h1 class="breadcrumb-title"><i class="bi bi-file-earmark-text-fill"></i> {{ assignment.title }}</h1>
+  <a class="btn btn-outline-primary btn-sm" href="{% url 'my_assignments:list' %}">بازگشت</a>
+</div>
+<div class="card card-panel mb-3">
+  <p class="small text-muted"><i class="bi bi-clock"></i> مهلت: {{ assignment.due_at|date:"Y/m/d H:i" }} · نمره کل: {{ assignment.total_score }}</p>
+  {% if assignment.description %}<p>{{ assignment.description|linebreaksbr }}</p>{% endif %}
+</div>
+
+{% if submission %}
+<div class="card card-panel mb-3">
+  <h6 class="mb-2">وضعیت پاسخ شما</h6>
+  <p class="small text-muted">آخرین ارسال: {{ submission.last_submitted_at|date:"Y/m/d H:i" }} · دفعات: {{ submission.submit_count }}</p>
+  {% if submission.grade %}
+    <div class="alert alert-success mb-2">نمره: <strong>{{ submission.grade.score }}</strong> از {{ assignment.total_score }}</div>
+    {% if submission.grade.feedback %}<p class="mb-0"><strong>بازخورد معلم:</strong> {{ submission.grade.feedback|linebreaksbr }}</p>{% endif %}
+  {% else %}<div class="alert alert-secondary mb-0">در انتظار تصحیح معلم.</div>{% endif %}
+  {% for f in submission.files.all %}<a class="btn btn-sm btn-outline-secondary mt-2" href="{% url 'my_assignments:file_download' f.pk %}"><i class="bi bi-download"></i> {{ f.original_name }}</a>{% endfor %}
+</div>
+{% endif %}
+
+{% if not gate_ok %}
+  <div class="alert alert-warning">برای ارسال پاسخ، ابتدا باید <a href="/attendance/">حضور و غیاب</a> را ثبت نهایی کنید.</div>
+{% elif can_submit %}
+  <div class="card card-panel">
+    <h6 class="mb-2">{% if submission %}ارسال مجدد{% else %}ارسال پاسخ{% endif %}</h6>
+    <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+      {% if assignment.allow_text %}{% bootstrap_form form %}{% endif %}
+      {% if assignment.allow_files %}
+      <div class="mb-3">
+        <label class="form-label">فایل‌ها (PDF, JPG, PNG, DOCX, TXT)</label>
+        <input type="file" name="files" class="form-control" multiple>
+      </div>
+      {% endif %}
+      <button class="btn btn-primary btn-brand">ثبت پاسخ</button>
+    </form>
+  </div>
+{% else %}
+  <div class="alert alert-secondary">امکان ارسال وجود ندارد (مهلت گذشته یا ارسال مجدد مجاز نیست).</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}آزمون‌ها{% endblock %}
+{% block content %}
+<div class="page-breadcrumb">
+  <h1 class="breadcrumb-title"><i class="bi bi-journal-check"></i> آزمون‌ها</h1>
+  <a class="btn btn-primary btn-brand" href="{% url 'exams:create' %}"><i class="bi bi-plus-lg"></i> آزمون جدید</a>
+</div>
+<div class="card card-panel">
+  <div class="table-responsive">
+    <table class="table table-panel align-middle">
+      <thead><tr><th>عنوان</th><th>کلاس</th><th>سؤال</th><th>تلاش</th><th>وضعیت</th><th class="text-end">عملیات</th></tr></thead>
+      <tbody>
+      {% for e in page %}
+        <tr>
+          <td><a href="{% url 'exams:detail' e.pk %}"><strong>{{ e.title }}</strong></a></td>
+          <td>{{ e.classroom.name }}</td>
+          <td>{{ e.questions_count }}</td><td>{{ e.attempts_count }}</td>
+          <td>{% if e.is_published %}<span class="badge bg-success">منتشر</span>{% else %}<span class="badge bg-secondary">پیش‌نویس</span>{% endif %}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'exams:edit' e.pk %}">ویرایش</a>
+            <form method="post" action="{% url 'exams:publish' e.pk %}" class="d-inline">{% csrf_token %}
+              <button class="btn btn-sm btn-outline-{% if e.is_published %}warning{% else %}success{% endif %}">{% if e.is_published %}لغو انتشار{% else %}انتشار{% endif %}</button></form>
+            <a class="btn btn-sm btn-outline-danger" href="{% url 'exams:delete' e.pk %}">حذف</a>
+          </td>
+        </tr>
+      {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">آزمونی نساخته‌اید.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include 'includes/_pagination.html' %}
+</div>
+{% endblock %}

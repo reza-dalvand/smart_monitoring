@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+{% block title %}بازبینی تلاش{% endblock %}
+{% block content %}
+<div class="page-breadcrumb">
+  <h1 class="breadcrumb-title"><i class="bi bi-eye"></i> {{ attempt.student.get_full_name }} — {{ exam.title }}</h1>
+  <a class="btn btn-outline-primary btn-sm" href="{% url 'exams:report' exam.pk %}">بازگشت</a>
+</div>
+{% for row in rows %}
+<div class="card card-panel mb-3">
+  <div class="d-flex justify-content-between flex-wrap gap-2">
+    <h6 class="mb-2">{{ row.answer.question.text|linebreaksbr }}</h6>
+    {% if row.answer.question.kind == 'mcq' %}<span class="badge bg-primary">چهارگزینه‌ای</span>{% else %}<span class="badge bg-info">تشریحی</span>{% endif %}
+  </div>
+  <p class="small text-muted">بارم: {{ row.answer.question.score }}</p>
+  {% if row.answer.question.kind == 'mcq' %}
+    <p class="mb-1">پاسخ: <strong>{{ row.answer.selected_option.text|default:'—' }}</strong>
+      {% if row.answer.is_correct %}<span class="badge bg-success">صحیح</span>{% else %}<span class="badge bg-danger">نادرست</span>{% endif %}</p>
+    <p class="mb-0">نمره: {{ row.answer.final_score|default:'—' }}</p>
+  {% else %}
+    <p class="mb-1">پاسخ دانش‌آموز:</p>
+    <p>{{ row.answer.text|linebreaksbr|default:'—' }}</p>
+    {% for f in row.answer.files.all %}<a class="btn btn-sm btn-outline-secondary mb-2" href="#"><i class="bi bi-paperclip"></i> {{ f.original_name }}</a>{% endfor %}
+    {% if row.job %}
+      <p class="small mb-1">AI: {{ row.job.get_status_display }} · تلاش {{ row.job.attempts }}/{{ row.job.max_attempts }}
+        {% if row.answer.ai_score is not None %}· پیشنهاد: <strong>{{ row.answer.ai_score }}</strong>{% endif %}</p>
+      {% if row.job.result %}<p class="small text-muted mb-1">{{ row.job.result.reason }}</p>{% endif %}
+      {% if row.job.error %}<p class="small text-danger mb-1">{{ row.job.error|truncatechars:120 }}</p>{% endif %}
+    {% endif %}
+    <p class="mb-2">نمره نهایی: <strong>{{ row.answer.final_score|default:'در انتظار' }}</strong></p>
+    <div class="row g-2">
+      <div class="col-12 col-md-8">
+        <form method="post" action="{% url 'exams:answer_grade' exam.pk row.answer.pk %}" class="d-flex gap-2 flex-wrap align-items-end">
+          {% csrf_token %}{% bootstrap_form row.form layout='inline' %}
+          <button class="btn btn-primary btn-brand btn-sm">ثبت نمره</button>
+        </form>
+      </div>
+      <div class="col-12 col-md-4 text-md-end">
+        <form method="post" action="{% url 'exams:answer_ai_retry' exam.pk row.answer.pk %}">
+          {% csrf_token %}<button class="btn btn-outline-info btn-sm">تصحیح هوشمند مجدد</button>
+        </form>
+      </div>
+    </div>
+    <ul class="list-unstyled small text-muted mt-2 mb-0">
+      {% for h in row.history %}<li>{{ h.created_at|date:"m/d H:i" }} — {{ h.old_score|default:'—' }} ← {{ h.new_score|default:'—' }} ({{ h.reason }})</li>{% endfor %}
+    </ul>
+  {% endif %}
+</div>
+{% endfor %}
+{% endblock %}

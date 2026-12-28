@@ -11,12 +11,18 @@ def validate_document(uploaded):
     max_bytes = settings.UPLOAD_MAX_DOCUMENT_MB * 1024 * 1024
     if uploaded.size > max_bytes:
         raise ValidationError(f"حجم فایل بیش از {settings.UPLOAD_MAX_DOCUMENT_MB} مگابایت است.")
+    uploaded.seek(0)
+    head = uploaded.read(8)
+    uploaded.seek(0)
+    if ext == "pdf" and not head.startswith(b"%PDF"):
+        raise ValidationError("فایل PDF معتبر نیست.")
+    if ext == "docx" and not head.startswith(b"PK"):
+        raise ValidationError("فایل DOCX معتبر نیست.")
     if ext in {"jpg", "jpeg", "png"}:
         validate_image_file(uploaded, max_mb=settings.UPLOAD_MAX_DOCUMENT_MB)
 
 
 def validate_image_file(uploaded, max_mb=None):
-    """علاوه بر پسوند/حجم، تصویر واقعاً باز و verify می‌شود (ضد فایل جعلی)."""
     from PIL import Image
 
     ext = safe_ext(uploaded.name)
@@ -27,8 +33,7 @@ def validate_image_file(uploaded, max_mb=None):
         raise ValidationError(f"حجم تصویر بیش از {max_mb or settings.UPLOAD_MAX_IMAGE_MB} مگابایت است.")
     try:
         uploaded.seek(0)
-        img = Image.open(uploaded)
-        img.verify()
+        Image.open(uploaded).verify()
     except Exception:
         raise ValidationError("فایل تصویری معتبر نیست.")
     finally:

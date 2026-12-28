@@ -44,6 +44,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "accounts.middleware.ForcePasswordChangeMiddleware",
+    "classrooms.middleware.StudentOnboardingMiddleware",
 ]
 
 ROOT_URLCONF = "core.urls"
@@ -141,5 +142,7 @@ AI_ESSAY_GRADING = {
     "RETRY_DELAY": 2,
     "MAX_GRADING_ATTEMPTS": 3,
     "MOCK": _env_bool("AI_MOCK", "0"),        # برای CI/تست
+    "AUTO_APPLY": _env_bool("AI_AUTO_APPLY", "1"),
+    "PROVIDER": os.getenv("AI_PROVIDER", "gapgpt"),
 }
 AI_RATE_LIMIT = {"REQUESTS_PER_MINUTE": 10, "REQUESTS_PER_HOUR": 100}

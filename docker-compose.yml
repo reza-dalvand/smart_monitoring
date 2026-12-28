@@ -19,3 +19,19 @@ services:
     logging:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }
+  
+  ai-worker:
+    build: .
+    container_name: sm-ai-worker
+    env_file: .env
+    entrypoint: ["python", "manage.py", "ai_worker"]
+    volumes:
+      - ./data:/app/data
+      - ./media:/app/media
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }

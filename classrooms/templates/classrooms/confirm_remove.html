@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}حذف دانش‌آموز{% endblock %}
+{% block content %}
+<div class="card card-panel mx-auto" style="max-width:560px">
+  <h5 class="text-danger"><i class="bi bi-person-dash-fill"></i> حذف «{{ membership.student.get_full_name }}» از {{ classroom.name }}</h5>
+  <p>پس از حذف، دانش‌آموز می‌تواند معلم و کلاس جدید انتخاب کند. سوابق آموزشی او حفظ می‌شود.</p>
+  <form method="post">{% csrf_token %}
+    <button class="btn btn-danger">تأیید حذف</button>
+    <a class="btn btn-link" href="{% url 'classrooms:detail' classroom.pk %}">انصراف</a>
+  </form>
+</div>
+{% endblock %}

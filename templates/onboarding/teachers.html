@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}انتخاب معلم{% endblock %}
+{% block content %}
+<div class="page-breadcrumb"><h1 class="breadcrumb-title"><i class="bi bi-person-badge-fill"></i> انتخاب معلم</h1></div>
+<div class="alert alert-info">مرحله ۱ از ۲ — معلم خود را انتخاب کنید. پس از انتخاب کلاس، تغییر آن فقط توسط معلم امکان‌پذیر است.</div>
+<div class="row g-3">
+  {% for t in page %}
+  <div class="col-12 col-md-6 col-lg-4">
+    <div class="card card-panel h-100 text-center">
+      <div class="user-profile-avatar mx-auto" style="width:60px;height:60px;font-size:1.5rem">{{ t.username|first|upper }}</div>
+      <h6 class="mt-2 mb-1">{{ t.get_full_name|default:t.username }}</h6>
+      <p class="text-muted small mb-2">{{ t.active_classes }} کلاس فعال</p>
+      <a class="btn btn-primary btn-brand btn-sm" href="{% url 'onboarding:classes' t.pk %}">مشاهده کلاس‌ها</a>
+    </div>
+  </div>
+  {% empty %}<div class="col-12"><div class="card card-panel text-center text-muted py-5">معلم فعالی یافت نشد.</div></div>
+  {% endfor %}
+</div>
+{% include 'includes/_pagination.html' %}
+{% endblock %}
